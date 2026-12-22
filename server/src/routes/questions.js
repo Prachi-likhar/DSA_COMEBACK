@@ -4,31 +4,52 @@ import { Question } from '../models/Question.js';
 import { UserQuestionAttempt } from '../models/UserQuestionAttempt.js';
 import { UserTopicProgress } from '../models/UserTopicProgress.js';
 import { requireUser } from '../middleware/auth.js';
-import { getSortedQuestionsForUser } from '../services/questionPicker.js';
+import { getSortedQuestionsForUser, STAGE_RANK } from '../services/questionPicker.js';
 import { canCompleteDelayedRevision, syncCoveredFlag } from '../services/mastery.js';
 import { recordDailyActivity } from '../services/streakService.js';
 
 const router = express.Router();
 
-// Sorted LeetCode links for unlocked (available) topics + adaptive "Up Next" pick
+// Sorted LeetCode links for unlocked topics matching student's stage + adaptive "Up Next" pick
+// Returns a few at a time (default limit=5) to avoid overwhelming students
 router.get('/', requireUser, async (req, res, next) => {
   try {
     const topicFilter = req.query.topic ? String(req.query.topic) : null;
-    const availableTopics = await Topic.find({ status: 'available' })
+    const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 5));
+    const offset = Math.max(0, Number(req.query.offset) || 0);
+    const userRank = STAGE_RANK[req.user.stage] || 1;
+
+    const allAvailable = await Topic.find({ status: 'available' })
       .sort({ order: 1 })
-      .select('slug title order')
+      .select('slug title order stage googleReported')
       .lean();
+
+    const availableTopics = allAvailable.filter(
+      (t) => (STAGE_RANK[t.stage] || 1) <= userRank
+    );
     const unlockedSlugs = availableTopics.map((t) => t.slug);
 
     const data = await getSortedQuestionsForUser(
       req.user._id,
       unlockedSlugs,
-      topicFilter && topicFilter !== 'all' ? topicFilter : null
+      topicFilter && topicFilter !== 'all' && unlockedSlugs.includes(topicFilter)
+        ? topicFilter
+        : null
     );
+
+    const totalCount = data.questions.length;
+    const pageQuestions = data.questions.slice(offset, offset + limit);
 
     res.json({
       topics: availableTopics,
-      ...data,
+      questions: pageQuestions,
+      totalCount,
+      limit,
+      offset,
+      hasMore: offset + pageQuestions.length < totalCount,
+      recommended: data.recommended,
+      reason: data.reason,
+      lastAttempt: data.lastAttempt,
     });
   } catch (err) {
     next(err);

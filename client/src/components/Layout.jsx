@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Home,
@@ -7,15 +8,14 @@ import {
   User,
   Flame,
   Snowflake,
-  Moon,
-  Sun,
+  CloudLightning,
   WifiOff,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useTheme } from '../context/ThemeContext.jsx';
+import AutumnBackdrop from './greenhouse/AutumnBackdrop.jsx';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Home', icon: Home },
+  { to: '/', label: 'Garden', icon: Home },
   { to: '/map', label: 'Map', icon: Map },
   { to: '/practice', label: 'Practice', icon: Code2 },
   { to: '/cards', label: 'Cards', icon: BookOpen },
@@ -24,83 +24,91 @@ const NAV_ITEMS = [
 
 export default function Layout({ children }) {
   const { user, streak, isOffline } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
+  const [stormEnabled, setStormEnabled] = useState(true);
   const initial = (user?.name || 'D').charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
-      {/* Top Bar — always shows whose account this is */}
-      <header className="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur border-b border-slate-200/70 dark:border-slate-800">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+    <div className="min-h-screen flex flex-col bg-[#FBF4EA] text-[#2A2118] font-nunito relative">
+      {/* Autumn falling leaves, distant thunderstorm & reactive rain/bloom */}
+      <AutumnBackdrop stormEnabled={stormEnabled} />
+
+      {/* Top Bar */}
+      <header className="sticky top-0 z-30 bg-[#FFFDF9]/95 border-b border-[#E6D5BE] backdrop-blur-sm">
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
           <NavLink to="/profile" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-accent-600 text-white font-bold flex items-center justify-center shrink-0 shadow-sm">
+            <div className="w-9 h-9 rounded-full bg-[#C45B33] text-white font-extrabold flex items-center justify-center shrink-0">
               {initial}
             </div>
             <div className="leading-tight min-w-0">
-              <div className="font-bold text-sm truncate text-slate-900 dark:text-white">
+              <div className="font-extrabold text-sm truncate text-[#2A2118]">
                 {user?.name || 'DSA Quest'}
               </div>
-              <div className="text-[11px] font-medium text-accent-600 dark:text-accent-400">
-                {user?.stage && user.stage !== 'unplaced' ? `${user.stage} stage` : 'My account'}
+              <div className="text-[11px] font-bold text-[#2D5A3D]">
+                {user?.stage && user.stage !== 'unplaced'
+                  ? `${user.stage} · Autumn Garden`
+                  : 'Autumn Garden'}
               </div>
             </div>
           </NavLink>
 
           <div className="flex items-center gap-2">
             {streak && (
-              <div className="flex items-center gap-2 rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold">
-                <span className="inline-flex items-center gap-1 text-orange-500" title="Current streak">
-                  <Flame className="w-3.5 h-3.5 fill-orange-500" />
+              <div className="flex items-center gap-2 rounded-full bg-[#F4E7D5] border border-[#E0CAAE] px-3 py-1.5 text-xs font-extrabold text-[#2A2118]">
+                <span className="inline-flex items-center gap-1 text-[#C45B33]" title="Current streak">
+                  <Flame className="w-3.5 h-3.5" />
                   {streak.current}
                 </span>
-                <span className="w-px h-3 bg-slate-300 dark:bg-slate-700" />
-                <span className="inline-flex items-center gap-1 text-sky-500" title="Streak freezes left">
+                <span className="w-px h-3 bg-[#D4BC9E]" />
+                <span className="inline-flex items-center gap-1 text-[#2D5A3D]" title="Streak freezes left">
                   <Snowflake className="w-3.5 h-3.5" />
                   {streak.freezesAvailable}
                 </span>
               </div>
             )}
             <button
-              onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="w-9 h-9 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              type="button"
+              onClick={() => setStormEnabled((v) => !v)}
+              aria-label={stormEnabled ? 'Pause autumn leaves and storm' : 'Resume autumn leaves and storm'}
+              title={stormEnabled ? 'Autumn storm on (click to pause)' : 'Autumn storm paused (click to turn on)'}
+              className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors ${
+                stormEnabled
+                  ? 'bg-[#2D5A3D] border-[#2D5A3D] text-white'
+                  : 'bg-[#F4E7D5] border-[#E0CAAE] text-[#6B5340]'
+              }`}
             >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-slate-700" />
-              )}
+              <CloudLightning className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {isOffline && (
-          <div className="bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-medium py-1.5 px-4 text-center flex items-center justify-center gap-1.5">
+          <div className="bg-[#EFE3C8] text-[#5C441E] text-xs font-bold py-1.5 px-4 text-center flex items-center justify-center gap-1.5">
             <WifiOff className="w-3.5 h-3.5" />
             Offline mode — your saved Revision Cards still work!
           </div>
         )}
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-24 animate-pop-in" key={location.pathname}>
+      {/* Main Content (above falling leaves) */}
+      <main
+        className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 pt-6 pb-24 animate-pop-in motion-reduce:animate-none"
+        key={location.pathname}
+      >
         {children}
       </main>
 
       {/* Bottom Mobile-First Navigation */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200/80 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]">
-        <div className="max-w-3xl mx-auto px-2 h-16 grid grid-cols-5">
+      <nav className="fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9]/95 border-t border-[#E6D5BE] backdrop-blur-sm pb-[env(safe-area-inset-bottom)]">
+        <div className="max-w-5xl mx-auto px-2 h-16 grid grid-cols-5">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
-                  isActive
-                    ? 'text-accent-600 dark:text-accent-400'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                `flex flex-col items-center justify-center gap-1 text-[11px] font-extrabold transition-colors ${
+                  isActive ? 'text-[#C45B33]' : 'text-[#6B5340] hover:text-[#2A2118]'
                 }`
               }
             >

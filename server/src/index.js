@@ -8,6 +8,7 @@ import topicRoutes from './routes/topics.js';
 import questionRoutes from './routes/questions.js';
 import checkinRoutes from './routes/checkin.js';
 import reportRoutes from './routes/reports.js';
+import adminRoutes from './routes/admin.js';
 
 dotenv.config();
 
@@ -38,6 +39,7 @@ app.use('/api/topics', topicRoutes);
 app.use('/api/questions', questionRoutes);
 app.use('/api/checkin', checkinRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

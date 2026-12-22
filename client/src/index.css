@@ -4,27 +4,56 @@
 
 @layer base {
   html {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Nunito', 'Overpass', system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply min-h-screen transition-colors duration-200;
+    @apply min-h-screen bg-[#FBF4EA] text-[#2A2118] transition-colors duration-200;
   }
 }
 
 .card {
-  @apply rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm;
+  @apply rounded-2xl bg-[#FFFDF9] text-[#2A2118] border border-[#E6D5BE] shadow-sm;
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-accent-600 hover:bg-accent-700 active:scale-[0.98] text-white font-semibold px-5 py-3 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-[#C45B33] hover:bg-[#A94A26] active:scale-[0.98] text-white font-extrabold px-5 py-3 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed;
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.98] text-slate-800 dark:text-slate-100 font-medium px-4 py-2.5 transition-all disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F4E7D5] hover:bg-[#EAD8C0] active:scale-[0.98] text-[#2A2118] border border-[#E0CAAE] font-bold px-4 py-2.5 transition-all disabled:opacity-50;
 }
 
-pre code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+pre code,
+code {
+  font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@keyframes dsa-leaf-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.92;
+  }
+  45% {
+    transform: translate3d(42px, 45vh, 0) rotate(135deg);
+    opacity: 0.92;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-28px, 112vh, 0) rotate(310deg);
+    opacity: 0;
+  }
+}
+
+.dsa-leaf-continuous {
+  animation-name: dsa-leaf-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
 }

@@ -1,4 +1,7 @@
-export const topicsSeed = [
+import { moreTopicsSeed } from './moreTopics.data.js';
+import { enrichTopicsWithFullContent } from './fullContentEnricher.js';
+
+const rawTopicsSeed = [
   {
     slug: 'language-basics',
     title: 'Language Basics',
@@ -6,101 +9,276 @@ export const topicsSeed = [
     stage: 'Beginner',
     status: 'available',
     prerequisites: [],
-    shortTagline: 'Variables, loops, functions, and C++ I/O.',
+    shortTagline: 'Input, output, and data types in C++.',
     lesson: {
-      title: 'Getting Comfortable with C++ Basics',
-      estimatedMinutes: 8,
+      title: 'Input, Output and Data Types',
+      estimatedMinutes: 15,
       introSummary:
-        'Every DSA problem is just small building blocks: reading input, looping over items, making if/else decisions, and writing clean functions. Start small — fluency beats memorising syntax.',
+        'Before writing clever algorithms, your program needs to read data in, store it in the right kind of box, and print an answer out. In this lesson you will learn C++ input, output, and core data types from zero.',
       sections: [
         {
-          heading: '1. Input, Output & Data Types',
-          body: 'Use `int` for normal numbers (up to ~2×10⁹), `long long` when values can exceed 10⁹, `double` for decimals, and `string` for text. Fast I/O keeps large test cases snappy.',
+          heading: '1. Why It Matters (Real-Life Example)',
+          body: 'Imagine filling out a college canteen billing form. Each blank expects a different kind of information: the item name is text, the quantity is a whole number, the price can have decimals, and "Apply student discount?" is a yes/no choice. If you write a price inside a whole-number box, the paise vanish and the bill is wrong. C++ works the same way: every value lives in a typed box so the computer knows how much memory to reserve and how to do math on it safely.',
+        },
+        {
+          heading: '2. Concept Step by Step',
+          body: 'Step 1 — Include headers: `#include <iostream>` gives you `cin` and `cout`, and `#include <string>` gives you `string`.\nStep 2 — Pick the right data type (box): `int` for whole numbers up to about 2×10⁹, `long long` for huge whole numbers up to about 9×10¹⁸, `double` for decimals, `char` for one single character (in single quotes like `\'B\'`), `bool` for `true`/`false` (reads `1` or `0`), and `string` for text (in double quotes like `"Aarav"`).\nStep 3 — Read input with `cin >>`: the arrows point INTO the variable (`cin >> age;`). You can chain multiple values separated by spaces or newlines.\nStep 4 — Print output with `cout <<`: the arrows point OUT to the screen (`cout << age << "\\n";`). Prefer `"\\n"` over `endl` for speed.\nStep 5 — Reading full lines with spaces: `cin >>` stops at the first space. Use `getline(cin >> ws, fullName);` when text can contain spaces.',
+        },
+        {
+          heading: '3. Dry-Run Table (Input Stream -> Memory)',
+          body: 'Trace input `Aarav 19 8.75 B 1` step by step through Example 1:\n\nInput token | Variable | Type | Stored value | Notes\n"Aarav" | name | string | "Aarav" | Stops at first space\n19 | age | int | 19 | Whole number\n8.75 | cgpa | double | 8.75 | Keeps decimal part\nB | section | char | \'B\' | Single character\n1 | hasIdCard | bool | true | 1 becomes true, 0 becomes false',
+        },
+        {
+          heading: '4A. Code Example 1 — Core Types with cin & cout',
+          body: 'Input:\nAarav 19 8.75 B 1\n\nReal output (compiled with g++ -std=c++17 -Wall -Wextra):\nStudent: Aarav\nAge: 19\nCGPA: 8.75\nSection: B\nHas ID card: Yes',
           codeCpp: `#include <iostream>
+#include <string>
 using namespace std;
 
 int main() {
-  int a, b;
-  cin >> a >> b;
-  cout << a + b << "\\n";
+  string name;
+  int age;
+  double cgpa;
+  char section;
+  bool hasIdCard;
+
+  cin >> name >> age >> cgpa >> section >> hasIdCard;
+
+  cout << "Student: " << name << "\\n";
+  cout << "Age: " << age << "\\n";
+  cout << "CGPA: " << cgpa << "\\n";
+  cout << "Section: " << section << "\\n";
+  cout << "Has ID card: " << (hasIdCard ? "Yes" : "No") << "\\n";
   return 0;
 }`,
         },
         {
-          heading: '2. Loops & Conditionals',
-          body: 'Use `for` when you know how many steps you need, and `while` when you stop on a condition (like extracting digits until a number hits 0). Order `if / else if` checks from most specific to most general.',
-          codeCpp: `int sumDigits(int n) {
-  int sum = 0;
-  while (n > 0) {
-    sum += n % 10;
-    n /= 10;
-  }
-  return sum;
+          heading: '4B. Code Example 2 — Integer Division & Safe Overflow',
+          body: 'Input: (none)\n\nReal output (compiled with g++ -std=c++17 -Wall -Wextra):\nint division: 3\ndouble division: 3.5\nsafeProduct: 10000000000',
+          codeCpp: `#include <iostream>
+using namespace std;
+
+int main() {
+  int a = 7, b = 2;
+  cout << "int division: " << a / b << "\\n";
+  cout << "double division: " << static_cast<double>(a) / b << "\\n";
+
+  int x = 100000;
+  long long safeProduct = 1LL * x * x;
+  cout << "safeProduct: " << safeProduct << "\\n";
+  return 0;
 }`,
         },
         {
-          heading: '3. Pass by Reference vs Value',
-          body: 'When passing large vectors or strings to a helper function, add `&` (e.g. `const vector<int>& nums`) so C++ does not make an expensive copy on every call.',
+          heading: '4C. Code Example 3 — Reading Full Lines with Spaces',
+          body: 'Input:\n42\nRiya Sharma\n\nReal output (compiled with g++ -std=c++17 -Wall -Wextra):\nRoll: 42\nName: Riya Sharma',
+          codeCpp: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+  int rollNo;
+  string fullName;
+
+  cin >> rollNo;
+  getline(cin >> ws, fullName);
+
+  cout << "Roll: " << rollNo << "\\n";
+  cout << "Name: " << fullName << "\\n";
+  return 0;
+}`,
+        },
+        {
+          heading: '5. Common Mistakes & Edge Cases',
+          body: '1. Integer overflow: `100000 * 100000` is 10¹⁰, which overflows a 32-bit `int` (max ~2.1×10⁹). Prefix with `1LL *` or store in `long long`.\n2. Integer division truncation: `7 / 2` gives `3`, not `3.5`. Cast one side with `static_cast<double>(a) / b` when you want decimals.\n3. Spaces in text: `cin >> name;` stops at whitespace, so `"Riya Sharma"` becomes just `"Riya"`.\n4. Leftover newline before `getline`: after `cin >> rollNo;`, the Enter key stays in the buffer. `getline(cin >> ws, fullName);` skips that leftover whitespace cleanly.\n5. Uninitialized variables: reading an `int` before assigning or reading into it with `cin` produces unpredictable garbage values.\n6. Quotes mix-up: `char` uses single quotes (`\'A\'`), while `string` uses double quotes (`"A"`).',
+        },
+        {
+          heading: '6. Time and Space Complexity',
+          body: 'Reading or printing a single primitive (`int`, `long long`, `double`, `char`, `bool`) takes `O(1)` time and `O(1)` space (fixed bytes: typically 1 byte for `char`/`bool`, 4 bytes for `int`, 8 bytes for `long long`/`double`). Reading or printing a `string` of length `L` takes `O(L)` time and `O(L)` space. In large DSA problems (10⁵+ values), turning off C stdio sync with `ios::sync_with_stdio(false); cin.tie(nullptr);` and printing `"\\n"` instead of `endl` keeps input/output fast.',
+        },
+        {
+          heading: '7. Quiz Preview',
+          body: 'Test your understanding with the 5 quiz questions in the Quiz stop — every question includes a clear explanation right after you submit.',
+        },
+        {
+          heading: '8. Five Practice Problems (Easy to Harder)',
+          body: 'Try coding each of these in C++ on your own machine:\n1. (Easy) Greeting Card: Read a single-word name and print `Hello, <name>!`.\n2. (Easy) Canteen Bill Split: Read total bill (whole number) and number of friends (whole number). Print both the integer share and the exact decimal share using `double`.\n3. (Easy–Medium) Full Name & Roll Number: Read a roll number on line 1 and a full name (with spaces) on line 2. Print them as `Roll <number>: <full name>`.\n4. (Medium) Big Product Watchout: Read two integers up to 10⁶ and print their exact product without `int` overflow.\n5. (Medium) Mini Student Report: Read roll number, full name (spaces allowed), three subject marks (integers), and attendance flag (`1` or `0`). Print the average marks as a `double` and whether the student is Present or Absent.',
+        },
+        {
+          heading: '9. Short Revision Summary',
+          body: 'Match the box to the data: `int` (up to ~2×10⁹), `long long` (up to ~9×10¹⁸), `double` (decimals), `char` (one letter), `bool` (true/false), `string` (text). Use `cin >>` for single tokens, `getline(cin >> ws, s)` for full lines with spaces, `"\\n"` for fast newlines, `1LL *` to avoid overflow, and `static_cast<double>` when you need decimal division.',
+        },
+        {
+          heading: 'Subtopic 2 · 1. Operators & Conditions — Why It Matters',
+          body: 'Think of a college attendance portal: it subtracts absent days from total classes (arithmetic), checks if attendance is at least 75% (comparison), checks if you also cleared fees (logical AND), and prints either "Allowed for exam" or "Meet HOD" (condition). Operators do the math and comparisons; conditions let your program choose a path.',
+        },
+        {
+          heading: 'Subtopic 2 · 2. Concept Step by Step',
+          body: 'Step 1 — Arithmetic operators: `+`, `-`, `*`, `/` (integer division when both sides are ints), `%` (remainder).\nStep 2 — Assignment & update: `=`, `+=`, `-=`, `*=`, `/=`, plus `++x` (add first, then use) and `x++` (use first, then add).\nStep 3 — Comparison operators: `==`, `!=`, `<`, `>`, `<=`, `>=`. Always return `true` (1) or `false` (0).\nStep 4 — Logical operators: `&&` (both true), `||` (at least one true), `!` (flip true/false). Both `&&` and `||` short-circuit: C++ stops evaluating once the answer is decided.\nStep 5 — Precedence: `*`, `/`, `%` run before `+`, `-`; comparisons run before `&&`, which runs before `||`. Use parentheses whenever a rule could look ambiguous.\nStep 6 — Choosing branches: `if / else if / else` checks conditions top to bottom and stops at the first match. Use `switch` for clean fixed integer/char choices (always add `break`), and `(cond ? A : B)` for tiny inline choices.',
+        },
+        {
+          heading: 'Subtopic 2 · 3. Dry-Run Table (marks = 82)',
+          body: 'Trace `marks = 82` through Example 2 (top to bottom):\n\nCheck | Expression | Result | Action\n1 | `marks < 0 || marks > 100` | false || false -> false | Skip\n2 | `marks >= 90` | 82 >= 90 -> false | Skip\n3 | `marks >= 75` | 82 >= 75 -> true | Print "Grade B" and EXIT ladder\n4 | `marks >= 40` | Not checked | Skipped because branch 3 matched',
+        },
+        {
+          heading: 'Subtopic 2 · 4A. Code Example 1 — Arithmetic, +=, and x++',
+          body: 'Input: (none)\n\nReal output (compiled with g++ -std=c++17 -Wall -Wextra):\nAdd: 17\nSub: 9\nMul: 52\nDiv: 3\nMod: 1\nAfter += 3: 8\nx++ prints: 8\nNow x is: 9',
+          codeCpp: `#include <iostream>
+using namespace std;
+
+int main() {
+  int a = 13, b = 4;
+  cout << "Add: " << (a + b) << "\\n";
+  cout << "Sub: " << (a - b) << "\\n";
+  cout << "Mul: " << (a * b) << "\\n";
+  cout << "Div: " << (a / b) << "\\n";
+  cout << "Mod: " << (a % b) << "\\n";
+
+  int x = 5;
+  x += 3;
+  cout << "After += 3: " << x << "\\n";
+  cout << "x++ prints: " << x++ << "\\n";
+  cout << "Now x is: " << x << "\\n";
+  return 0;
+}`,
+        },
+        {
+          heading: 'Subtopic 2 · 4B. Code Example 2 — if / else if / else Ladder',
+          body: 'Input: 82\n\nReal output (compiled with g++ -std=c++17 -Wall -Wextra):\nGrade B',
+          codeCpp: `#include <iostream>
+using namespace std;
+
+int main() {
+  int marks;
+  cin >> marks;
+
+  if (marks < 0 || marks > 100) {
+    cout << "Invalid marks\\n";
+  } else if (marks >= 90) {
+    cout << "Grade A\\n";
+  } else if (marks >= 75) {
+    cout << "Grade B\\n";
+  } else if (marks >= 40) {
+    cout << "Grade C (Pass)\\n";
+  } else {
+    cout << "Needs Improvement\\n";
+  }
+  return 0;
+}`,
+        },
+        {
+          heading: 'Subtopic 2 · 4C. Code Example 3 — switch-case & Ternary',
+          body: 'Input: 2\n\nReal output (compiled with g++ -std=c++17 -Wall -Wextra):\nTuesday\nStatus: Adult',
+          codeCpp: `#include <iostream>
+using namespace std;
+
+int main() {
+  int day;
+  cin >> day;
+
+  switch (day) {
+    case 1: cout << "Monday\\n"; break;
+    case 2: cout << "Tuesday\\n"; break;
+    case 3: cout << "Wednesday\\n"; break;
+    default: cout << "Mid/Late week\\n"; break;
+  }
+
+  int age = 19;
+  string status = (age >= 18) ? "Adult" : "Minor";
+  cout << "Status: " << status << "\\n";
+  return 0;
+}`,
+        },
+        {
+          heading: 'Subtopic 2 · 5. Common Mistakes & Edge Cases',
+          body: '1. Writing `=` instead of `==`: `if (x = 5)` assigns 5 and evaluates to true instead of comparing!\n2. Forgetting `break` in `switch`: execution falls through into the next `case` automatically.\n3. Ordering `else if` carelessly: checking `>= 40` before `>= 90` prints Grade C for a 95.\n4. Division or modulo by 0: `a / 0` or `a % 0` crashes at runtime — guard with `if (b != 0)`.\n5. Chained comparisons: `10 < x < 20` does NOT work in C++; write `x > 10 && x < 20`.\n6. Confusing `x++` and `++x` inside `cout` or array indices.',
+        },
+        {
+          heading: 'Subtopic 2 · 6. Time and Space Complexity',
+          body: 'Every arithmetic, comparison, logical, ternary, `if/else`, and `switch` operation runs in `O(1)` time and `O(1)` extra space.',
+        },
+        {
+          heading: 'Subtopic 2 · 7. Five Practice Quiz Questions (with Answers)',
+          body: '1. What is `13 % 4`? -> `1` (4 × 3 = 12, remainder 1).\n2. What does `if (x = 0)` do in C++? -> Assigns 0 to `x` and evaluates as `false` (use `==` to compare!).\n3. Why is `x > 10 && x < 20` needed instead of `10 < x < 20`? -> `10 < x` produces `0` or `1`, which is then compared to `20` (always true!).\n4. What happens if you omit `break` at the end of `case 2:` in a `switch`? -> Execution falls straight through into `case 3:`.\n5. With `int x = 8;`, what does `cout << x++;` print? -> `8`, then `x` becomes `9` (verified in Example 1).',
+        },
+        {
+          heading: 'Subtopic 2 · 8. Five Practice Problems (Easy to Harder)',
+          body: '1. (Easy) Even or Odd: Read an integer and print `Even` or `Odd` using `%`.\n2. (Easy) Largest of Three: Read 3 integers and print the largest using `if / else if / else` and `&&`.\n3. (Easy–Medium) Simple Calculator: Read `a op b` (`+`, `-`, `*`, `/`) and use `switch` (guard against divide by 0!).\n4. (Medium) Leap Year Checker: Print `Leap` if divisible by 400, OR divisible by 4 and NOT 100.\n5. (Medium) Electricity Slab Bill: Compute total bill using progressive unit slabs (`0–100`, `101–200`, `200+`) with careful `else if` boundaries.',
+        },
+        {
+          heading: 'Subtopic 2 · 9. Short Revision Summary',
+          body: 'Use `==` to compare, `&&`/`||` for combined rules (never chain `a < b < c`), guard `%`/`/` against 0, put the most specific `else if` branches first, always end `switch` cases with `break`, and watch `x++` vs `++x`. All single checks run in O(1).',
         },
       ],
     },
     quiz: [
       {
         questionId: 'lb-1',
-        prompt: 'Which C++ type safely holds values up to 10¹⁸?',
+        prompt: 'Which C++ data type safely holds a positive integer around `10¹²`?',
         options: ['int', 'short', 'long long', 'char'],
         correctIndex: 2,
-        explanation: 'A 32-bit int overflows around 2×10⁹, while 64-bit long long goes up to ~9×10¹⁸.',
+        explanation: 'A 32-bit int overflows around 2.1×10⁹, while 64-bit long long safely holds up to ~9.2×10¹⁸.',
       },
       {
         questionId: 'lb-2',
-        prompt: 'What does `n % 10` give for a positive integer `n = 472`?',
-        options: ['4', '47', '2', '7'],
+        prompt: 'What does `7 / 2` evaluate to in C++ when both `7` and `2` are `int`?',
+        options: ['3.5', '4', '3', '3.0'],
         correctIndex: 2,
-        explanation: 'Modulo 10 returns the remainder after dividing by 10, which is the last digit (2).',
+        explanation: 'Integer division drops the decimal part, so 7 / 2 gives 3. Use static_cast<double>(7) / 2 to get 3.5.',
       },
       {
         questionId: 'lb-3',
-        prompt: 'Why should we pass large vectors as `const vector<int>&`?',
+        prompt: 'What happens when you read `"Riya Sharma"` using `cin >> name;`?',
         options: [
-          'It sorts the vector automatically',
-          'It avoids making an unnecessary copy',
-          'It deletes duplicates',
-          'It converts ints to long long',
+          'It reads the entire line "Riya Sharma"',
+          'It reads only "Riya" and stops at the space',
+          'It causes a compile error',
+          'It removes the space and stores "RiyaSharma"',
         ],
         correctIndex: 1,
-        explanation: 'Passing by const reference avoids copying all elements while keeping the vector safe from accidental edits.',
+        explanation: 'The extraction operator >> stops at the first whitespace character, so only the first word is read.',
       },
       {
         questionId: 'lb-4',
-        prompt: 'In FizzBuzz, which condition must you check FIRST?',
-        options: ['n % 3 == 0', 'n % 5 == 0', 'n % 3 == 0 && n % 5 == 0', 'n > 0'],
-        correctIndex: 2,
-        explanation: 'Otherwise numbers like 15 would match the 3 or 5 branch first and skip FizzBuzz.',
+        prompt: 'Why do we write `getline(cin >> ws, fullName);` after `cin >> rollNo;`?',
+        options: [
+          'To convert rollNo into a string',
+          'To skip the leftover newline/whitespace before reading the full line',
+          'To sort the characters in fullName',
+          'To speed up cout',
+        ],
+        correctIndex: 1,
+        explanation: 'cin >> rollNo leaves the trailing newline in the input buffer; cin >> ws consumes leading whitespace so getline reads the actual name.',
       },
       {
         questionId: 'lb-5',
-        prompt: 'What is `7 / 2` in C++ when both operands are `int`?',
-        options: ['3.5', '4', '3', '3.0'],
-        correctIndex: 2,
-        explanation: 'Integer division truncates the decimal part, returning 3.',
+        prompt: 'Why did Example 2 write `1LL * x * x` instead of `x * x` when `x = 100000`?',
+        options: [
+          '1LL promotes the multiplication to 64-bit long long to prevent int overflow',
+          'C++ does not allow multiplying a variable by itself',
+          '1LL converts the result to a double',
+          'x * x returns 0 in C++17',
+        ],
+        correctIndex: 0,
+        explanation: '100000 * 100000 is 10¹⁰, which overflows a 32-bit int. Multiplying by 1LL first promotes the math to long long.',
       },
     ],
     revisionCard: {
-      keyIdea: 'Break problems into input -> loop/condition -> return result using clean helper functions.',
-      patternToSpot: 'Problems asking to process digits, simulate rules, or format output cleanly.',
-      cppExample: `int n = 1234, sum = 0;
-while (n > 0) {
-  sum += n % 10; // last digit
-  n /= 10;       // drop last digit
-}`,
+      keyIdea: 'Pick the right typed box (`int`, `long long`, `double`, `char`, `bool`, `string`), read with `cin >>` or `getline(cin >> ws, s)`, and print with `cout <<` and `"\\n"`.',
+      patternToSpot: 'Check input constraints for numbers > 2×10⁹ (`long long`), decimal answers (`double`), or text with spaces (`getline`).',
+      cppExample: `int rollNo;
+string fullName;
+cin >> rollNo;
+getline(cin >> ws, fullName);
+cout << "Roll: " << rollNo << "\\nName: " << fullName << "\\n";`,
       commonMistakes: [
-        'Using int instead of long long and hitting silent overflow.',
-        'Forgetting to check combined conditions (like %3 && %5) first.',
-        'Passing vectors by value inside recursive or repeated calls.',
+        'Using int instead of long long and hitting silent overflow (use 1LL * for products).',
+        'Expecting 7 / 2 to give 3.5 instead of 3.',
+        'Using cin >> for text containing spaces, or forgetting cin >> ws before getline.',
+        'Mixing up single quotes (char) and double quotes (string).',
       ],
-      whyLearning: 'When syntax feels effortless, your brain stays 100% focused on solving the actual problem.',
-      defaultTakeaway: 'I can confidently use loops, % / digit extraction, and pass-by-reference in C++.',
+      whyLearning: 'Clean input, output, and types stop silly bugs so you can focus 100% on solving DSA problems.',
+      defaultTakeaway: 'I know when to choose int, long long, double, char, bool, and string, and how to read lines safely with getline.',
     },
   },
   {
@@ -737,24 +915,8 @@ for (int x : nums) {
     },
   },
 
-  // Coming soon topics (exact remaining 19 requested topics)
-  { slug: 'two-pointers', title: 'Two Pointers', order: 9, stage: 'Explorer', status: 'coming_soon', prerequisites: ['hashing'], shortTagline: 'Move two indices smartly across sorted arrays.' },
-  { slug: 'sliding-window', title: 'Sliding Window', order: 10, stage: 'Explorer', status: 'coming_soon', prerequisites: ['two-pointers'], shortTagline: 'Reuse work across moving subarrays & substrings.' },
-  { slug: 'prefix-sums', title: 'Prefix Sums', order: 11, stage: 'Explorer', status: 'coming_soon', prerequisites: ['arrays'], shortTagline: 'Answer range sum queries in O(1).' },
-  { slug: 'recursion', title: 'Recursion', order: 12, stage: 'Explorer', status: 'coming_soon', prerequisites: ['language-basics'], shortTagline: 'Solve big problems using smaller copies.' },
-  { slug: 'linked-lists', title: 'Linked Lists', order: 13, stage: 'Explorer', status: 'coming_soon', prerequisites: ['two-pointers'], shortTagline: 'Pointer juggling, reversing, and cycle detection.' },
-  { slug: 'stacks', title: 'Stacks', order: 14, stage: 'Explorer', status: 'coming_soon', prerequisites: ['arrays'], shortTagline: 'LIFO thinking and monotonic stacks.' },
-  { slug: 'queues', title: 'Queues', order: 15, stage: 'Explorer', status: 'coming_soon', prerequisites: ['stacks'], shortTagline: 'FIFO order, deques, and BFS prep.' },
-  { slug: 'trees', title: 'Trees', order: 16, stage: 'Builder', status: 'coming_soon', prerequisites: ['recursion', 'queues'], shortTagline: 'DFS/BFS traversals on hierarchical data.' },
-  { slug: 'bst', title: 'BST', order: 17, stage: 'Builder', status: 'coming_soon', prerequisites: ['trees'], shortTagline: 'Ordered trees for fast search and updates.' },
-  { slug: 'heaps', title: 'Heaps', order: 18, stage: 'Builder', status: 'coming_soon', prerequisites: ['trees'], shortTagline: 'Priority queues and top-k patterns.' },
-  { slug: 'backtracking', title: 'Backtracking', order: 19, stage: 'Builder', status: 'coming_soon', prerequisites: ['recursion'], shortTagline: 'Explore all choices and undo cleanly.' },
-  { slug: 'greedy', title: 'Greedy', order: 20, stage: 'Builder', status: 'coming_soon', prerequisites: ['sorting'], shortTagline: 'Pick the best local choice when it works.' },
-  { slug: 'intervals', title: 'Intervals', order: 21, stage: 'Builder', status: 'coming_soon', prerequisites: ['greedy'], shortTagline: 'Merge, overlap, and schedule ranges.' },
-  { slug: 'graphs', title: 'Graphs', order: 22, stage: 'Challenger', status: 'coming_soon', prerequisites: ['trees'], shortTagline: 'BFS, DFS, shortest paths, and topological sort.' },
-  { slug: 'union-find', title: 'Union-Find', order: 23, stage: 'Challenger', status: 'coming_soon', prerequisites: ['graphs'], shortTagline: 'Disjoint sets for dynamic connectivity.' },
-  { slug: 'dynamic-programming', title: 'Dynamic Programming', order: 24, stage: 'Challenger', status: 'coming_soon', prerequisites: ['recursion'], shortTagline: 'Save overlapping subproblems to run fast.' },
-  { slug: 'tries', title: 'Tries', order: 25, stage: 'Challenger', status: 'coming_soon', prerequisites: ['strings', 'trees'], shortTagline: 'Prefix trees for fast word lookup.' },
-  { slug: 'bit-manipulation', title: 'Bit Manipulation', order: 26, stage: 'Challenger', status: 'coming_soon', prerequisites: ['maths'], shortTagline: 'XOR tricks, masks, and power-of-two checks.' },
-  { slug: 'segment-fenwick-trees', title: 'Segment and Fenwick Trees', order: 27, stage: 'Challenger', status: 'coming_soon', prerequisites: ['prefix-sums', 'trees'], shortTagline: 'Fast range queries with live updates.' },
+  // Full Explorer, Builder, and Challenger topics (orders 9–27)
+  ...moreTopicsSeed,
 ];
+
+export const topicsSeed = enrichTopicsWithFullContent(rawTopicsSeed);

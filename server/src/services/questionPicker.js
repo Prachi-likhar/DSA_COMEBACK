@@ -1,15 +1,46 @@
 import { Question } from '../models/Question.js';
 import { UserQuestionAttempt } from '../models/UserQuestionAttempt.js';
 
+export const STAGE_RANK = {
+  unplaced: 1,
+  Beginner: 1,
+  Explorer: 2,
+  Builder: 3,
+  Challenger: 4,
+};
+
+export function hasGoogleSource(item) {
+  return Boolean(item?.googleReported?.sourceUrl && String(item.googleReported.sourceUrl).trim());
+}
+
+export function sortQuestionsForFocus(questions) {
+  // 1. Difficulty ascending (Easy -> Medium -> Hard)
+  // 2. Tagged ("Reported by candidates" with sourceUrl) first
+  // 3. Acceptance rate descending (higher first)
+  return [...questions].sort((a, b) => {
+    if (a.difficultyRank !== b.difficultyRank) {
+      return a.difficultyRank - b.difficultyRank;
+    }
+    const aTagged = hasGoogleSource(a) ? 1 : 0;
+    const bTagged = hasGoogleSource(b) ? 1 : 0;
+    if (aTagged !== bTagged) {
+      return bTagged - aTagged;
+    }
+    return (b.acceptanceRate || 0) - (a.acceptanceRate || 0);
+  });
+}
+
 export async function getSortedQuestionsForUser(userId, unlockedSlugs, filterTopic = null) {
   const query = filterTopic
     ? { topicSlug: filterTopic }
     : { topicSlug: { $in: unlockedSlugs } };
 
-  const [questions, attempts] = await Promise.all([
-    Question.find(query).sort({ difficultyRank: 1, acceptanceRate: -1 }).lean(),
+  const [rawQuestions, attempts] = await Promise.all([
+    Question.find(query).lean(),
     UserQuestionAttempt.find({ userId }).sort({ solvedAt: -1 }).lean(),
   ]);
+
+  const questions = sortQuestionsForFocus(rawQuestions);
 
   const latestByQuestion = new Map();
   const attemptCountByQuestion = new Map();
@@ -25,6 +56,7 @@ export async function getSortedQuestionsForUser(userId, unlockedSlugs, filterTop
     const latest = latestByQuestion.get(String(q._id)) || null;
     return {
       ...q,
+      isGoogleReported: hasGoogleSource(q),
       solved: Boolean(latest),
       attemptCount: attemptCountByQuestion.get(String(q._id)) || 0,
       lastAttempt: latest
@@ -46,16 +78,19 @@ export async function getSortedQuestionsForUser(userId, unlockedSlugs, filterTop
   if (unsolved.length > 0) {
     if (!lastAttempt) {
       recommended = unsolved[0];
-      reason = 'Friendly warm-up: highest acceptance rate in your unlocked topics.';
-    } else if (lastAttempt.feeling === 'Struggled' || (lastAttempt.feeling === 'Okay' && lastAttempt.usedHints)) {
-      // Drop down or stay gentle in same topic / easy high acceptance
+      reason = hasGoogleSource(recommended)
+        ? 'Warm-up pick — also marked Reported by candidates for your stage.'
+        : 'Friendly warm-up: highest acceptance rate in your unlocked topics.';
+    } else if (
+      lastAttempt.feeling === 'Struggled' ||
+      (lastAttempt.feeling === 'Okay' && lastAttempt.usedHints)
+    ) {
       const sameTopicEasy = unsolved.find(
         (q) => q.topicSlug === lastAttempt.topicSlug && q.difficultyRank === 1
       );
       recommended = sameTopicEasy || unsolved.find((q) => q.difficultyRank === 1) || unsolved[0];
       reason = 'Taking a gentler step after your last tricky solve to build confidence.';
     } else if (lastAttempt.feeling === 'Easy' && !lastAttempt.usedHints) {
-      // Step up slightly (same topic medium, or next unsolved)
       const nextStep =
         unsolved.find((q) => q.topicSlug === lastAttempt.topicSlug && q.difficultyRank === 2) ||
         unsolved.find((q) => q.difficultyRank === 2) ||
@@ -63,13 +98,10 @@ export async function getSortedQuestionsForUser(userId, unlockedSlugs, filterTop
       recommended = nextStep;
       reason = 'You cruised through the last one without hints — ready for a slight step up!';
     } else {
-      // Steady pace
-      recommended =
-        unsolved.find((q) => q.topicSlug === lastAttempt.topicSlug) || unsolved[0];
+      recommended = unsolved.find((q) => q.topicSlug === lastAttempt.topicSlug) || unsolved[0];
       reason = 'Keeping a steady rhythm on your current topic.';
     }
   } else if (enriched.length > 0) {
-    // Everything solved: recommend oldest solved for revision
     recommended = [...enriched].sort(
       (a, b) => new Date(a.lastAttempt?.solvedAt || 0) - new Date(b.lastAttempt?.solvedAt || 0)
     )[0];

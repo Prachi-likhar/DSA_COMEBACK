@@ -5,6 +5,7 @@ import { Question } from '../models/Question.js';
 import { requireUser } from '../middleware/auth.js';
 import { computeStreakState, recordDailyActivity } from '../services/streakService.js';
 import { buildDailyPlan } from '../services/planBuilder.js';
+import { STAGE_RANK, hasGoogleSource } from '../services/questionPicker.js';
 
 const router = express.Router();
 
@@ -84,14 +85,39 @@ async function hydrateSession(session) {
 router.get('/today', requireUser, async (req, res, next) => {
   try {
     const streak = computeStreakState(req.user);
-    const session = await DailySession.findOne({
-      userId: req.user._id,
-      date: streak.today,
-    }).lean();
+    const userRank = STAGE_RANK[req.user.stage] || 1;
+    const [session, availableTopics] = await Promise.all([
+      DailySession.findOne({
+        userId: req.user._id,
+        date: streak.today,
+      }).lean(),
+      Topic.find({ status: 'available' })
+        .sort({ order: 1 })
+        .select('slug title stage googleReported')
+        .lean(),
+    ]);
+
+    const taggedTopics = availableTopics
+      .filter((t) => (STAGE_RANK[t.stage] || 1) <= userRank && hasGoogleSource(t))
+      .map((t) => ({
+        slug: t.slug,
+        title: t.title,
+        sourceUrl: t.googleReported.sourceUrl,
+        year: t.googleReported.year || null,
+      }));
 
     res.json({
       streak,
       session: await hydrateSession(session),
+      googleFocusReminder:
+        taggedTopics.length > 0
+          ? {
+              topics: taggedTopics,
+              message: `Reported by candidates in your stage: ${taggedTopics
+                .map((t) => t.title)
+                .join(', ')}.`,
+            }
+          : null,
     });
   } catch (err) {
     next(err);

@@ -16,6 +16,10 @@ const questionSchema = new mongoose.Schema(
     isVeryEasy: { type: Boolean, default: false },
     isChallenge: { type: Boolean, default: false },
     hint: { type: String, default: '' },
+    googleReported: {
+      sourceUrl: { type: String, default: '', trim: true },
+      year: { type: Number, default: null },
+    },
   },
   { timestamps: true }
 );

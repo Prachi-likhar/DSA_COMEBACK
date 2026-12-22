@@ -52,6 +52,10 @@ const topicSchema = new mongoose.Schema(
       whyLearning: { type: String, default: '' },
       defaultTakeaway: { type: String, default: '' },
     },
+    googleReported: {
+      sourceUrl: { type: String, default: '', trim: true },
+      year: { type: Number, default: null },
+    },
   },
   { timestamps: true }
 );

@@ -36,6 +36,9 @@ router.get('/', requireUser, async (req, res, next) => {
         prerequisites: t.prerequisites,
         mastery,
         whatILearned: p?.whatILearned || '',
+        googleReported: t.googleReported?.sourceUrl
+          ? { sourceUrl: t.googleReported.sourceUrl, year: t.googleReported.year || null }
+          : null,
       };
     });
 
@@ -113,6 +116,9 @@ router.get('/:slug', requireUser, async (req, res, next) => {
         lesson: topic.lesson,
         quiz: quizPublic,
         revisionCard: topic.revisionCard,
+        googleReported: topic.googleReported?.sourceUrl
+          ? { sourceUrl: topic.googleReported.sourceUrl, year: topic.googleReported.year || null }
+          : null,
       },
       questions,
       mastery,

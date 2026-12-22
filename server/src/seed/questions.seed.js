@@ -1,3 +1,5 @@
+import { moreQuestionsSeed } from './moreQuestions.data.js';
+
 export const questionsSeed = [
   // Language Basics
   {
@@ -497,4 +499,5 @@ export const questionsSeed = [
     isChallenge: true,
     hint: 'Use the sorted version of each word as the hash map key.',
   },
+  ...moreQuestionsSeed,
 ];

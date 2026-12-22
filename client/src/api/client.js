@@ -19,10 +19,17 @@ export async function apiRequest(path, options = {}) {
     ...(options.headers || {}),
   };
 
-  const res = await fetch(`${BASE_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let res;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error(
+      `Cannot reach the backend server (${BASE_URL}). Make sure server/.env is set up and "npm run dev" is running in the server folder.`
+    );
+  }
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
