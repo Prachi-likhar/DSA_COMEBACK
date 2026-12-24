@@ -2,37 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Mic, MicOff, Send, Volume2, VolumeX, X, ArrowRight, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { answerGardenerQuestion } from '../../utils/gardenerBrain.js';
 import WateringGardenerSvg from './WateringGardenerSvg.jsx';
-
-const TOPIC_HELP = [
-  { keys: ['language', 'basics', 'cin', 'cout', 'getline', 'data type'], slug: 'language-basics', title: 'Language Basics', reply: 'Start with typed boxes: int for numbers up to 2e9, long long up to 9e18, double for decimals, and getline(cin >> ws, s) for text with spaces.' },
-  { keys: ['complexity', 'big o', 'big-o', 'time limit', 'tle'], slug: 'complexity', title: 'Complexity', reply: 'Rough rule for 1 second: n up to 2000 allows O(n squared). For n up to 100,000, aim for O(n log n) or O(n).' },
-  { keys: ['math', 'gcd', 'prime', 'modulo', 'lcm'], slug: 'maths', title: 'Maths', reply: 'Use Euclid for GCD in O(log n), check primes up to square root of n using i * i <= n, and divide before multiplying for LCM.' },
-  { keys: ['array', 'kadane', 'subarray'], slug: 'arrays', title: 'Arrays', reply: 'For arrays, try a single-pass running variable first. Kadane resets current sum when starting fresh is larger.' },
-  { keys: ['string', 'palindrome', 'anagram'], slug: 'strings', title: 'Strings', reply: 'Use an int freq[26] array for lowercase letters, two pointers from both ends for palindromes, and push_back instead of repeated string concatenation.' },
-  { keys: ['sort', 'comparator'], slug: 'sorting', title: 'Sorting', reply: 'Sorting costs O(n log n) and brings duplicates side by side. Store value-index pairs if you need original positions.' },
-  { keys: ['binary search', 'search', 'rotated'], slug: 'searching', title: 'Searching', reply: 'Use mid = l + (r - l) / 2 to avoid overflow. Binary search also works on any monotonic yes or no answer boundary.' },
-  { keys: ['hash', 'map', 'set', 'two sum', 'duplicate'], slug: 'hashing', title: 'Hashing', reply: 'Hash maps and sets give average O(1) lookup. Always check map.count(key) before reading map[key] so you do not insert zeros.' },
-  { keys: ['two pointer', '3sum', 'container'], slug: 'two-pointers', title: 'Two Pointers', reply: 'On sorted arrays, start left at 0 and right at n - 1, then step inward based on the sum.' },
-  { keys: ['sliding window', 'window', 'substring'], slug: 'sliding-window', title: 'Sliding Window', reply: 'Expand the right pointer to explore, and use a while loop to shrink the left pointer whenever the window breaks the rule.' },
-  { keys: ['prefix', 'range sum'], slug: 'prefix-sums', title: 'Prefix Sums', reply: 'Build prefix of size n + 1 so any range sum is pref[r + 1] - pref[l] in O(1). Combine with a hash map seeded at 0: 1 for negative sums.' },
-  { keys: ['recursion', 'base case'], slug: 'recursion', title: 'Recursion', reply: 'Always write the base case first, make sure each call shrinks the input, and pass large vectors by reference.' },
-  { keys: ['linked list', 'cycle', 'dummy'], slug: 'linked-lists', title: 'Linked Lists', reply: 'Save next before rewiring pointers, use a dummy head node for edge cases, and check fast and fast->next before stepping twice.' },
-  { keys: ['stack', 'monotonic', 'parenthes', 'bracket'], slug: 'stacks', title: 'Stacks', reply: 'Stacks follow Last-In First-Out. Use a monotonic stack for next greater element problems in O(n) total.' },
-  { keys: ['queue', 'deque'], slug: 'queues', title: 'Queues', reply: 'Queues follow First-In First-Out. Snapshot q.size() before each BFS level loop, and read front before calling pop.' },
-  { keys: ['tree', 'inorder', 'preorder', 'postorder', 'depth'], slug: 'trees', title: 'Trees', reply: 'Check if root is null first. Ask what the left subtree returns, what the right returns, and combine at the current node.' },
-  { keys: ['bst', 'binary search tree'], slug: 'bst', title: 'BST', reply: 'Inorder traversal of a valid BST is sorted. Pass long long low and high bounds downward to validate.' },
-  { keys: ['heap', 'priority queue', 'top k', 'median'], slug: 'heaps', title: 'Heaps', reply: 'C++ priority_queue is a max-heap by default. Keep a min-heap of size k to find the k largest items in O(n log k).' },
-  { keys: ['backtrack', 'subset', 'permutation', 'queen'], slug: 'backtracking', title: 'Backtracking', reply: 'Follow the three-step rhythm: choose, explore recursively, then undo with pop_back.' },
-  { keys: ['greedy', 'jump', 'cookie'], slug: 'greedy', title: 'Greedy', reply: 'Sort by the key metric like end time, make the best local pick, and always try a tiny 3-element counterexample.' },
-  { keys: ['interval', 'merge', 'overlap', 'meeting'], slug: 'intervals', title: 'Intervals', reply: 'Sort intervals first. When merging, update end using max of previous end and current end so nested ranges never shrink.' },
-  { keys: ['graph', 'bfs', 'dfs', 'dijkstra', 'island', 'topo'], slug: 'graphs', title: 'Graphs', reply: 'Use BFS for unweighted shortest paths and mark nodes visited when pushing to the queue, never when popping.' },
-  { keys: ['union', 'dsu', 'disjoint'], slug: 'union-find', title: 'Union-Find', reply: 'Add path compression in find and always unite find(a) with find(b), never raw nodes.' },
-  { keys: ['dp', 'dynamic programming', 'coin', 'knapsack', 'stairs'], slug: 'dynamic-programming', title: 'Dynamic Programming', reply: 'Define what dp[state] means in plain English first, write base cases, then try memoization before bottom-up tabulation.' },
-  { keys: ['trie', 'prefix tree', 'autocomplete'], slug: 'tries', title: 'Tries', reply: 'Walk one edge per character c - a. Check isEnd for full-word search, skip it for startsWith.' },
-  { keys: ['bit', 'xor', 'power of two'], slug: 'bit-manipulation', title: 'Bit Manipulation', reply: 'Remember x XOR x equals 0, and n & (n - 1) clears the lowest set bit. Wrap bitwise operations in parentheses.' },
-  { keys: ['segment', 'fenwick', 'bit tree'], slug: 'segment-fenwick-trees', title: 'Segment & Fenwick Trees', reply: 'Use Fenwick Tree with 1-based indexing for fast O(log n) point updates and range sums.' },
-];
 
 function GardenerAvatar({ className = 'w-11 h-11' }) {
   return (
@@ -82,65 +53,13 @@ function WaveBars({ active }) {
 }
 
 const QUICK_PROMPTS = [
-  'How do I start?',
+  'Stack vs Queue',
+  'Two Sum approach',
+  'BFS vs DFS',
+  'Merge sort complexity',
   'Explain DP',
   'Google & Microsoft prep',
-  'Big-O rules',
-  'How do streaks work?',
 ];
-
-function getGardenerReply(input, userName) {
-  const text = String(input || '').toLowerCase();
-
-  for (const t of TOPIC_HELP) {
-    if (t.keys.some((k) => text.includes(k))) {
-      return {
-        text: t.reply,
-        action: { label: `Open ${t.title}`, to: `/topics/${t.slug}` },
-      };
-    }
-  }
-
-  if (text.includes('google') || text.includes('microsoft') || text.includes('meta') || text.includes('adobe') || text.includes('amazon') || text.includes('company') || text.includes('mnc') || text.includes('interview')) {
-    return {
-      text: 'Head to the Top MNCs Practice Hub for curated tracks across Google, Microsoft, Meta, Adobe, Amazon, Uber, and Netflix — with inline code drafting and progressive hints.',
-      action: { label: 'Open Top MNCs Hub', to: '/companies' },
-    };
-  }
-
-  if (text.includes('cheat') || text.includes('template') || text.includes('roadmap') || text.includes('stl')) {
-    return {
-      text: 'Open the OA and Interview Cheat Sheet for constraints, copy-ready C++17 templates, pattern cues, and a 12-week hiring roadmap.',
-      action: { label: 'Open Cheat Sheet', to: '/cheatsheet' },
-    };
-  }
-
-  if (text.includes('streak') || text.includes('freeze') || text.includes('missed') || text.includes('comeback')) {
-    return {
-      text: 'Even a 2-minute summary keeps your streak alive. Short breaks use a streak freeze automatically, and after 3 missed days Comeback Mode gives one easy win with zero backlog.',
-      action: { label: 'Open Check-in', to: '/checkin' },
-    };
-  }
-
-  if (text.includes('start') || text.includes('beginner') || text.includes('hello') || text.includes('hi')) {
-    return {
-      text: `Hello ${userName || 'gardener'}! Tap Start watering to tell me how much time you have today, then grow from Language Basics up to Graphs and Dynamic Programming.`,
-      action: { label: 'Choose today’s time', to: '/checkin' },
-    };
-  }
-
-  if (text.includes('revision') || text.includes('card') || text.includes('flashcard')) {
-    return {
-      text: 'Your downloadable newspaper revision editions work offline anytime, and each pot includes flip-style seed packet flashcards.',
-      action: { label: 'Open Revision Archive', to: '/cards' },
-    };
-  }
-
-  return {
-    text: 'Ask me about any of the 27 DSA topics, Big-O rules, streaks, or Google, Microsoft, Meta, and Adobe prep tracks — and I will guide you straight there!',
-    action: { label: 'Browse Quest Map', to: '/map' },
-  };
-}
 
 export default function GardenerBot() {
   const { user } = useAuth();
@@ -162,11 +81,20 @@ export default function GardenerBot() {
   ]);
 
   const recognitionRef = useRef(null);
+  const silenceTimerRef = useRef(null);
   const endRef = useRef(null);
 
   useEffect(() => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     setSpeechSupported(Boolean(SR));
+    return () => {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -178,7 +106,7 @@ export default function GardenerBot() {
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 1.0;
+      utter.rate = 1.02;
       utter.pitch = 1.02;
       utter.onstart = () => setSpeaking(true);
       utter.onend = () => setSpeaking(false);
@@ -192,7 +120,7 @@ export default function GardenerBot() {
   const ask = (rawText) => {
     const q = String(rawText || '').trim();
     if (!q) return;
-    const reply = getGardenerReply(q, user?.name);
+    const reply = answerGardenerQuestion(q, user?.name);
     setMessages((prev) => [
       ...prev,
       { role: 'user', text: q },
@@ -206,11 +134,14 @@ export default function GardenerBot() {
     setMicError('');
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      setMicError('Voice input works in Chrome, Edge, or Safari. Please switch browsers or type your question.');
+      setMicError(
+        'Firefox does not support built-in voice recognition. Open http://localhost:5173 in Chrome or Edge for instant voice chat — or type any question below!'
+      );
       return;
     }
 
     if (listening && recognitionRef.current) {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
       try {
         recognitionRef.current.stop();
       } catch {
@@ -221,8 +152,13 @@ export default function GardenerBot() {
     }
 
     try {
+      window.speechSynthesis?.cancel();
+      setSpeaking(false);
+
       const rec = new SR();
-      rec.lang = 'en-IN';
+      rec.lang = navigator.language && navigator.language.startsWith('en')
+        ? navigator.language
+        : 'en-US';
       rec.continuous = false;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
@@ -230,26 +166,36 @@ export default function GardenerBot() {
       let finalTranscript = '';
       let latestTranscript = '';
       let hadError = false;
+      let submitted = false;
+
+      const submitOnce = () => {
+        if (submitted || hadError) return;
+        const spoken = (finalTranscript || latestTranscript).trim();
+        if (spoken) {
+          submitted = true;
+          if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+          ask(spoken);
+        }
+      };
 
       rec.onstart = () => {
         setListening(true);
         setMicError('');
       };
       rec.onend = () => {
+        if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
         setListening(false);
-        const spoken = (finalTranscript || latestTranscript).trim();
-        if (!hadError && spoken) {
-          ask(spoken);
-        }
+        submitOnce();
       };
       rec.onerror = (event) => {
         hadError = true;
+        if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
         setListening(false);
         const code = event?.error;
         if (code === 'not-allowed' || code === 'service-not-allowed') {
-          setMicError('Microphone blocked. Click the lock/site icon in your address bar and allow Microphone access.');
+          setMicError('Microphone blocked. Click the lock icon in your address bar and allow Microphone access.');
         } else if (code === 'no-speech') {
-          setMicError('Did not hear anything — tap the mic and speak clearly.');
+          setMicError('Did not hear anything — tap the mic and speak right away.');
         } else if (code === 'audio-capture') {
           setMicError('No microphone detected on this device.');
         } else if (code === 'network') {
@@ -270,6 +216,26 @@ export default function GardenerBot() {
         }
         latestTranscript = (finalTranscript + interim).trim();
         setInput(latestTranscript);
+
+        // Auto-stop and reply quickly after a brief 1.3s pause in speech
+        if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+        if (finalTranscript.trim()) {
+          silenceTimerRef.current = setTimeout(() => {
+            try {
+              rec.stop();
+            } catch {
+              submitOnce();
+            }
+          }, 300);
+        } else if (latestTranscript) {
+          silenceTimerRef.current = setTimeout(() => {
+            try {
+              rec.stop();
+            } catch {
+              submitOnce();
+            }
+          }, 1300);
+        }
       };
 
       recognitionRef.current = rec;
