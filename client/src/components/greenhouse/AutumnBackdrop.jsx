@@ -144,7 +144,7 @@ export default function AutumnBackdrop({ stormEnabled = true }) {
       {/* Background sky layer: clouds & soft flash strictly BEHIND content (z-0) */}
       {stormEnabled && (
         <div
-          className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+          className="pointer-events-none fixed inset-0 z-0 overflow-hidden print:hidden"
           aria-hidden="true"
         >
           <svg
@@ -173,7 +173,7 @@ export default function AutumnBackdrop({ stormEnabled = true }) {
 
       {/* Foreground non-interactive layer: continuous leaves, sudden bolt & passing rain */}
       <div
-        className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-20 overflow-hidden print:hidden"
         aria-hidden="true"
       >
         {stormEnabled && thunderBurst && (

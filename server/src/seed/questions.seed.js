@@ -1,4 +1,6 @@
 import { moreQuestionsSeed } from './moreQuestions.data.js';
+import { interviewQuestionsSeed } from './interviewQuestions.data.js';
+import { extraVarietyQuestionsSeed } from './extraVarietyQuestions.data.js';
 
 export const questionsSeed = [
   // Language Basics
@@ -500,4 +502,6 @@ export const questionsSeed = [
     hint: 'Use the sorted version of each word as the hash map key.',
   },
   ...moreQuestionsSeed,
+  ...interviewQuestionsSeed,
+  ...extraVarietyQuestionsSeed,
 ];

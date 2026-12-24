@@ -1,6 +1,8 @@
+import { A2Z_NOTES_BY_SLUG } from './a2zNotes.data.js';
+
 /**
  * Adds complete, beginner-friendly structured sections to every topic
- * (skipping 'language-basics', which already has its 11-section compiled lesson).
+ * (skipping 'language-basics' core rewrite, which already has its compiled lessons).
  * Uses the existing Topic schema: { heading, body, codeCpp }.
  */
 const FULL_SECTIONS_BY_SLUG = {
@@ -138,7 +140,20 @@ const FULL_SECTIONS_BY_SLUG = {
 
 export function enrichTopicsWithFullContent(topics) {
   return topics.map((topic) => {
-    if (topic.slug === 'language-basics') return topic;
+    const a2zNote = A2Z_NOTES_BY_SLUG[topic.slug];
+    if (topic.slug === 'language-basics') {
+      if (!a2zNote) return topic;
+      return {
+        ...topic,
+        lesson: {
+          ...topic.lesson,
+          sections: [
+            ...(topic.lesson?.sections || []),
+            { heading: a2zNote.heading, body: a2zNote.body, codeCpp: '' },
+          ],
+        },
+      };
+    }
     const extra = FULL_SECTIONS_BY_SLUG[topic.slug];
     if (!extra) return topic;
 
@@ -182,6 +197,9 @@ export function enrichTopicsWithFullContent(topics) {
         body: `${extra.complexity}\n\nTakeaway: ${topic.revisionCard?.keyIdea || topic.shortTagline}`,
         codeCpp: '',
       },
+      ...(a2zNote
+        ? [{ heading: `7. ${a2zNote.heading}`, body: a2zNote.body, codeCpp: '' }]
+        : []),
     ];
 
     return {

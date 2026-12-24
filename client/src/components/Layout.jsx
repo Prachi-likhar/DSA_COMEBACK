@@ -8,11 +8,14 @@ import {
   User,
   Flame,
   Snowflake,
-  CloudLightning,
+  Sparkles,
   WifiOff,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import AutumnBackdrop from './greenhouse/AutumnBackdrop.jsx';
+import { useSeason } from '../context/SeasonContext.jsx';
+import SeasonBackdrop from './greenhouse/SeasonBackdrop.jsx';
+import MorningReminder from './MorningReminder.jsx';
+import GardenerBot from './greenhouse/GardenerBot.jsx';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Garden', icon: Home },
@@ -24,95 +27,147 @@ const NAV_ITEMS = [
 
 export default function Layout({ children }) {
   const { user, streak, isOffline } = useAuth();
+  const { season } = useSeason();
   const location = useLocation();
-  const [stormEnabled, setStormEnabled] = useState(true);
+  const [decorationsOn, setDecorationsOn] = useState(true);
   const initial = (user?.name || 'D').charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBF4EA] text-[#2A2118] font-nunito relative">
-      {/* Autumn falling leaves, distant thunderstorm & reactive rain/bloom */}
-      <AutumnBackdrop stormEnabled={stormEnabled} />
+    <div
+      className="min-h-screen flex flex-col font-nunito relative"
+      style={{ backgroundColor: 'var(--season-bg)', color: 'var(--season-ink)' }}
+    >
+      {/* Seasonal petals / light rain / leaves strictly behind content */}
+      <SeasonBackdrop enabled={decorationsOn} />
 
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#FFFDF9]/95 border-b border-[#E6D5BE] backdrop-blur-sm">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      {/* Daily 10 AM practice reminder with snooze */}
+      <MorningReminder />
+
+      {/* Voice Gardener DSA Helper */}
+      <GardenerBot />
+
+      {/* Clean Top Bar matching reference */}
+      <header className="relative z-30 print:hidden">
+        <div className="max-w-5xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
           <NavLink to="/profile" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-[#C45B33] text-white font-extrabold flex items-center justify-center shrink-0">
+            <div
+              className="w-9 h-9 rounded-full text-white font-extrabold flex items-center justify-center shrink-0 shadow-sm"
+              style={{ backgroundColor: 'var(--season-heading)' }}
+            >
               {initial}
             </div>
             <div className="leading-tight min-w-0">
-              <div className="font-extrabold text-sm truncate text-[#2A2118]">
+              <div
+                className="font-extrabold text-sm sm:text-base truncate"
+                style={{ color: 'var(--season-ink)' }}
+              >
                 {user?.name || 'DSA Quest'}
               </div>
-              <div className="text-[11px] font-bold text-[#2D5A3D]">
-                {user?.stage && user.stage !== 'unplaced'
-                  ? `${user.stage} · Autumn Garden`
-                  : 'Autumn Garden'}
+              <div
+                className="text-xs font-bold"
+                style={{ color: 'var(--season-muted)' }}
+              >
+                {season.shortLabel}
               </div>
             </div>
           </NavLink>
 
           <div className="flex items-center gap-2">
             {streak && (
-              <div className="flex items-center gap-2 rounded-full bg-[#F4E7D5] border border-[#E0CAAE] px-3 py-1.5 text-xs font-extrabold text-[#2A2118]">
-                <span className="inline-flex items-center gap-1 text-[#C45B33]" title="Current streak">
-                  <Flame className="w-3.5 h-3.5" />
-                  {streak.current}
+              <div
+                className="flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-xs font-extrabold"
+                style={{
+                  backgroundColor: 'var(--season-surface-soft)',
+                  borderColor: 'var(--season-border)',
+                  color: 'var(--season-ink)',
+                }}
+              >
+                <span className="inline-flex items-center gap-1" title="Current streak">
+                  <Flame className="w-3.5 h-3.5" style={{ color: 'var(--season-heading)' }} />
+                  <span>Streak {streak.current}</span>
                 </span>
-                <span className="w-px h-3 bg-[#D4BC9E]" />
-                <span className="inline-flex items-center gap-1 text-[#2D5A3D]" title="Streak freezes left">
-                  <Snowflake className="w-3.5 h-3.5" />
-                  {streak.freezesAvailable}
+                <span className="w-px h-3" style={{ backgroundColor: 'var(--season-border)' }} />
+                <span className="inline-flex items-center gap-1" title="Streak freezes left">
+                  <Snowflake className="w-3.5 h-3.5" style={{ color: 'var(--season-heading)' }} />
+                  <span>Freezes {streak.freezesAvailable}</span>
                 </span>
               </div>
             )}
             <button
               type="button"
-              onClick={() => setStormEnabled((v) => !v)}
-              aria-label={stormEnabled ? 'Pause autumn leaves and storm' : 'Resume autumn leaves and storm'}
-              title={stormEnabled ? 'Autumn storm on (click to pause)' : 'Autumn storm paused (click to turn on)'}
-              className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors ${
-                stormEnabled
-                  ? 'bg-[#2D5A3D] border-[#2D5A3D] text-white'
-                  : 'bg-[#F4E7D5] border-[#E0CAAE] text-[#6B5340]'
-              }`}
+              onClick={() => setDecorationsOn((v) => !v)}
+              aria-label={
+                decorationsOn
+                  ? `Pause ${season.toggleLabel}`
+                  : `Show ${season.toggleLabel}`
+              }
+              title={
+                decorationsOn
+                  ? `${season.name} decorations on (click to pause)`
+                  : `${season.name} decorations paused (click to resume)`
+              }
+              className="w-9 h-9 rounded-full flex items-center justify-center border transition-colors"
+              style={{
+                backgroundColor: decorationsOn ? 'var(--season-heading)' : 'var(--season-surface)',
+                borderColor: decorationsOn ? 'var(--season-heading)' : 'var(--season-border)',
+                color: decorationsOn ? '#FFFFFF' : 'var(--season-muted)',
+              }}
             >
-              <CloudLightning className="w-4 h-4" />
+              <Sparkles className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {isOffline && (
-          <div className="bg-[#EFE3C8] text-[#5C441E] text-xs font-bold py-1.5 px-4 text-center flex items-center justify-center gap-1.5">
-            <WifiOff className="w-3.5 h-3.5" />
-            Offline mode — your saved Revision Cards still work!
+          <div
+            className="max-w-5xl mx-auto px-4 mt-1"
+          >
+            <div
+              className="rounded-xl text-xs font-bold py-1.5 px-4 text-center flex items-center justify-center gap-1.5 border"
+              style={{
+                backgroundColor: 'var(--season-surface)',
+                borderColor: 'var(--season-border)',
+                color: 'var(--season-heading)',
+              }}
+            >
+              <WifiOff className="w-3.5 h-3.5" />
+              Offline mode — your saved Revision Cards still work!
+            </div>
           </div>
         )}
       </header>
 
-      {/* Main Content (above falling leaves) */}
+      {/* Main Content (above seasonal decorations) */}
       <main
-        className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 pt-6 pb-24 animate-pop-in motion-reduce:animate-none"
+        className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 pt-3 pb-28 animate-pop-in motion-reduce:animate-none"
         key={location.pathname}
       >
         {children}
       </main>
 
-      {/* Bottom Mobile-First Navigation */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9]/95 border-t border-[#E6D5BE] backdrop-blur-sm pb-[env(safe-area-inset-bottom)]">
-        <div className="max-w-5xl mx-auto px-2 h-16 grid grid-cols-5">
+      {/* Floating Pill Bottom Navigation Bar matching reference */}
+      <nav
+        aria-label="Primary navigation"
+        className="fixed bottom-3 inset-x-0 z-30 px-3 sm:px-4 pb-[env(safe-area-inset-bottom)] print:hidden"
+      >
+        <div
+          className="max-w-5xl mx-auto rounded-full border shadow-[0_8px_24px_rgba(0,0,0,0.08)] h-14 px-2 grid grid-cols-5"
+          style={{
+            backgroundColor: 'var(--season-surface)',
+            borderColor: 'var(--season-border)',
+          }}
+        >
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               end={to === '/'}
-              className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 text-[11px] font-extrabold transition-colors ${
-                  isActive ? 'text-[#C45B33]' : 'text-[#6B5340] hover:text-[#2A2118]'
-                }`
-              }
+              className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-extrabold rounded-full transition-colors"
+              style={({ isActive }) => ({
+                color: isActive ? 'var(--season-heading)' : 'var(--season-muted)',
+              })}
             >
-              <Icon className="w-5 h-5" />
+              <Icon className="w-4 h-4 sm:hidden" />
               <span>{label}</span>
             </NavLink>
           ))}

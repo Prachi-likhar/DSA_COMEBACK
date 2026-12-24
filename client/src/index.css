@@ -2,6 +2,103 @@
 @tailwind components;
 @tailwind utilities;
 
+:root,
+:root[data-season='spring'] {
+  --season-bg: #FCE8EE;
+  --season-surface: #FFF9FB;
+  --season-surface-soft: #F9DCE5;
+  --season-border: #E9C5D2;
+  --season-heading: #8E2F52;
+  --season-ink: #351824;
+  --season-muted: #6D4353;
+  --season-accent: #E27A9B;
+  --season-accent-soft: #FBE3EC;
+  --season-hero-sky: #FFD9E6;
+  --season-hero-hill-back: #D87D9C;
+  --season-hero-hill-front: #8E2F52;
+  --season-hero-sun: #FBBF24;
+  --season-path: #F5CAD7;
+  --season-path-done: #C95A7E;
+  --season-water-card: #7A304E;
+  --season-water-card-hover: #662640;
+  --season-feed-card: #B84A42;
+  --season-feed-card-hover: #9E3D36;
+  --season-plant-card: #8A5A14;
+  --season-plant-card-hover: #744B10;
+  --season-flower: #E27A9B;
+  --season-flower-center: #F6C453;
+  --season-leaf: #5AA66F;
+  --season-leaf-light: #7CC08E;
+  --season-stem: #3A7B50;
+  --season-pot: #B5533C;
+  --season-pot-rim: #99432F;
+  --season-pot-base: #843827;
+}
+
+:root[data-season='monsoon'] {
+  --season-bg: #E3F0F4;
+  --season-surface: #F7FCFD;
+  --season-surface-soft: #D1E6ED;
+  --season-border: #B5D2DC;
+  --season-heading: #155A6E;
+  --season-ink: #102C36;
+  --season-muted: #3D6270;
+  --season-accent: #3E9C6B;
+  --season-accent-soft: #D7EFE3;
+  --season-hero-sky: #CDE5EE;
+  --season-hero-hill-back: #55A194;
+  --season-hero-hill-front: #155A6E;
+  --season-hero-sun: #68B4C9;
+  --season-path: #BDDCE6;
+  --season-path-done: #3E9C6B;
+  --season-water-card: #155A6E;
+  --season-water-card-hover: #104959;
+  --season-feed-card: #2B7A62;
+  --season-feed-card-hover: #22634F;
+  --season-plant-card: #4A6E35;
+  --season-plant-card-hover: #3B5929;
+  --season-flower: #5FB8A6;
+  --season-flower-center: #F2C96B;
+  --season-leaf: #3E9C6B;
+  --season-leaf-light: #63BA8B;
+  --season-stem: #246B48;
+  --season-pot: #A65D42;
+  --season-pot-rim: #8C4B33;
+  --season-pot-base: #743D29;
+}
+
+:root[data-season='autumn'] {
+  --season-bg: #F8EBD8;
+  --season-surface: #FFFBF5;
+  --season-surface-soft: #F1DEC4;
+  --season-border: #DFC6A4;
+  --season-heading: #8A3F14;
+  --season-ink: #2A1A10;
+  --season-muted: #664834;
+  --season-accent: #D9822B;
+  --season-accent-soft: #F8E4CC;
+  --season-hero-sky: #FFD2B0;
+  --season-hero-hill-back: #C96F76;
+  --season-hero-hill-front: #6E3A54;
+  --season-hero-sun: #FBBF24;
+  --season-path: #F3D2B2;
+  --season-path-done: #D9822B;
+  --season-water-card: #763A56;
+  --season-water-card-hover: #612E46;
+  --season-feed-card: #A34832;
+  --season-feed-card-hover: #8A3B28;
+  --season-plant-card: #8A5200;
+  --season-plant-card-hover: #704200;
+  --season-flower: #D9822B;
+  --season-flower-center: #F5C453;
+  --season-leaf: #D9822B;
+  --season-leaf-light: #E8A254;
+  --season-stem: #7A5428;
+  --season-pot: #A84E32;
+  --season-pot-rim: #8F3F26;
+  --season-pot-base: #78331D;
+}
+
 @layer base {
   html {
     font-family: 'Nunito', 'Overpass', system-ui, -apple-system, sans-serif;
@@ -9,20 +106,40 @@
   }
 
   body {
-    @apply min-h-screen bg-[#FBF4EA] text-[#2A2118] transition-colors duration-200;
+    min-height: 100vh;
+    background-color: var(--season-bg);
+    color: var(--season-ink);
+    transition: background-color 280ms ease, color 280ms ease;
   }
 }
 
 .card {
-  @apply rounded-2xl bg-[#FFFDF9] text-[#2A2118] border border-[#E6D5BE] shadow-sm;
+  border-radius: 1.25rem;
+  background-color: var(--season-surface);
+  color: var(--season-ink);
+  border: 1px solid var(--season-border);
+  box-shadow: 0 2px 12px rgba(20, 20, 20, 0.04);
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-[#C45B33] hover:bg-[#A94A26] active:scale-[0.98] text-white font-extrabold px-5 py-3 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl active:scale-[0.98] text-white font-extrabold px-5 py-3 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+  background-color: var(--season-heading);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(0.92);
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F4E7D5] hover:bg-[#EAD8C0] active:scale-[0.98] text-[#2A2118] border border-[#E0CAAE] font-bold px-4 py-2.5 transition-all disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl active:scale-[0.98] font-bold px-4 py-2.5 transition-all disabled:opacity-50;
+  background-color: var(--season-surface-soft);
+  color: var(--season-ink);
+  border: 1px solid var(--season-border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  filter: brightness(0.96);
 }
 
 pre code,
@@ -30,30 +147,40 @@ code {
   font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-@keyframes dsa-leaf-fall {
+@keyframes dsa-drift-fall {
   0% {
     transform: translate3d(0, -10vh, 0) rotate(0deg);
     opacity: 0;
   }
-  8% {
-    opacity: 0.92;
+  10% {
+    opacity: 0.72;
   }
-  45% {
-    transform: translate3d(42px, 45vh, 0) rotate(135deg);
-    opacity: 0.92;
+  50% {
+    transform: translate3d(34px, 48vh, 0) rotate(120deg);
+    opacity: 0.72;
   }
-  85% {
-    opacity: 0.85;
+  88% {
+    opacity: 0.5;
   }
   100% {
-    transform: translate3d(-28px, 112vh, 0) rotate(310deg);
+    transform: translate3d(-22px, 108vh, 0) rotate(260deg);
     opacity: 0;
   }
 }
 
-.dsa-leaf-continuous {
-  animation-name: dsa-leaf-fall;
+.dsa-drift {
+  animation-name: dsa-drift-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsa-drift,
+  .animate-rain-fall,
+  .animate-bloom-in,
+  .animate-pop-in,
+  .animate-pulse-soft {
+    animation: none !important;
+  }
 }

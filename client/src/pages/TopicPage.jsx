@@ -11,6 +11,9 @@ import { useAuth } from '../context/AuthContext.jsx';
 import ReportMistakeModal from '../components/ReportMistakeModal.jsx';
 import SolveFeedbackModal from '../components/SolveFeedbackModal.jsx';
 import GoogleReportedBadge from '../components/GoogleReportedBadge.jsx';
+import LessonNotesView from '../components/LessonNotesView.jsx';
+import InlineCodeEditor from '../components/InlineCodeEditor.jsx';
+import { CompanyLogo, TOPIC_COMPANY_FOCUS } from '../components/CompanyLogos.jsx';
 import { triggerRainBloom } from '../utils/rainEvent.js';
 
 const STAGE_COLORS = {
@@ -51,6 +54,7 @@ export default function TopicPage() {
   const [quizResult, setQuizResult] = useState(null);
   const [reportTarget, setReportTarget] = useState(null);
   const [solveQuestion, setSolveQuestion] = useState(null);
+  const [openEditorId, setOpenEditorId] = useState(null);
   const [revisionMsg, setRevisionMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -218,44 +222,28 @@ export default function TopicPage() {
         <div className="space-y-6 text-left">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div>
-              <h2 className="text-xl font-extrabold tracking-tight text-[#14213D] dark:text-[#EEF2FA]">
+              <h2 className="text-2xl font-extrabold tracking-tight text-[#2A2118]">
                 {topic.lesson?.title}
               </h2>
-              <p className="text-sm text-[#14213D]/65 dark:text-[#EEF2FA]/65 mt-0.5">
-                Stop 1 · ~{topic.lesson?.estimatedMinutes || 8} min read
+              <p className="text-sm font-semibold text-[#6B5340] mt-0.5">
+                Stop 1 · ~{topic.lesson?.estimatedMinutes || 12} min read · {topic.lesson?.sections?.length || 0} study sections
               </p>
             </div>
             <button
               type="button"
               onClick={() => setReportTarget('lesson')}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#14213D]/60 dark:text-[#EEF2FA]/60 hover:text-[#14213D] dark:hover:text-[#EEF2FA] focus:outline-none focus:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6B5340] hover:text-[#C45B33] focus:outline-none focus:underline"
             >
               <Flag className="w-3.5 h-3.5" />
               Report a mistake
             </button>
           </div>
 
-          <p className="text-base leading-relaxed text-[#14213D]/85 dark:text-[#EEF2FA]/85 border-l-2 pl-4 border-[#14213D]/20 dark:border-[#EEF2FA]/20">
+          <p className="text-base leading-relaxed font-semibold text-[#2A2118] bg-[#FFFDF9] border border-[#E6D5BE] border-l-4 border-l-[#C45B33] rounded-xl p-4">
             {renderInlineCode(topic.lesson?.introSummary)}
           </p>
 
-          <div className="space-y-6">
-            {topic.lesson?.sections?.map((sec) => (
-              <section key={sec.heading} className="space-y-2.5">
-                <h3 className="text-base font-bold text-[#14213D] dark:text-[#EEF2FA]">
-                  {sec.heading}
-                </h3>
-                <p className="text-[15px] leading-relaxed text-[#14213D]/85 dark:text-[#EEF2FA]/85 whitespace-pre-line">
-                  {renderInlineCode(sec.body)}
-                </p>
-                {sec.codeCpp && (
-                  <pre className="font-mono text-[13px] leading-relaxed rounded-xl bg-[#101A30] text-[#EEF2FA] border border-[#14213D]/15 dark:border-[#EEF2FA]/15 p-4 overflow-x-auto">
-                    <code className="font-mono">{sec.codeCpp}</code>
-                  </pre>
-                )}
-              </section>
-            ))}
-          </div>
+          <LessonNotesView sections={topic.lesson?.sections || []} />
 
           <div className="pt-2">
             <button
@@ -408,62 +396,76 @@ export default function TopicPage() {
       return (
         <div className="space-y-5 text-left">
           <div>
-            <h2 className="text-xl font-extrabold tracking-tight text-[#14213D] dark:text-[#EEF2FA]">
+            <h2 className="text-xl font-extrabold tracking-tight text-[#231A12]">
               Practice Questions
             </h2>
-            <p className="text-sm text-[#14213D]/65 dark:text-[#EEF2FA]/65 mt-0.5">
+            <p className="text-sm font-semibold text-[#5F4938] mt-0.5">
               Stop 3 · <strong>{mastery.solvedCount}/5</strong> solved ·{' '}
               <strong>{mastery.solvedWithoutHintsCount}/2</strong> without hints
             </p>
           </div>
 
-          <ul className="divide-y divide-[#14213D]/10 dark:divide-[#EEF2FA]/10">
+          <ul className="divide-y divide-[#E6D5BE]">
             {questions?.map((q) => (
-              <li
-                key={q._id}
-                className="py-3.5 flex flex-wrap items-center justify-between gap-3"
-              >
-                <div className="flex items-start gap-3 min-w-0">
-                  <span
-                    className="mt-1.5 w-3 h-3 rounded-full shrink-0 border-2"
-                    style={
-                      q.solved
-                        ? { backgroundColor: lineColor, borderColor: lineColor }
-                        : { borderColor: 'currentColor', opacity: 0.35 }
-                    }
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <a
-                        href={q.leetcodeUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-bold text-[15px] text-[#14213D] dark:text-[#EEF2FA] hover:underline inline-flex items-center gap-1.5"
-                      >
-                        <span>{q.title}</span>
-                        <ExternalLink className="w-3.5 h-3.5 opacity-60 shrink-0" />
-                      </a>
-                      <GoogleReportedBadge googleReported={q.googleReported} compact />
-                    </div>
-                    <div className="text-xs text-[#14213D]/65 dark:text-[#EEF2FA]/65 mt-0.5">
-                      {q.difficulty} · {q.acceptanceRate}% acceptance
-                      {q.solved && q.lastAttempt
-                        ? ` · Marked ${q.lastAttempt.feeling}${
-                            q.lastAttempt.usedHints ? ' (with hints)' : ' (no hints)'
-                          }`
-                        : ''}
+              <li key={q._id} className="py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <span
+                      className="mt-1.5 w-3 h-3 rounded-full shrink-0 border-2"
+                      style={
+                        q.solved
+                          ? { backgroundColor: lineColor, borderColor: lineColor }
+                          : { borderColor: '#5F4938', opacity: 0.45 }
+                      }
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <a
+                          href={q.leetcodeUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-extrabold text-[15px] text-[#231A12] hover:underline inline-flex items-center gap-1.5"
+                        >
+                          <span>{q.title}</span>
+                          <ExternalLink className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                        </a>
+                        <GoogleReportedBadge googleReported={q.googleReported} compact />
+                      </div>
+                      <div className="text-xs font-semibold text-[#5F4938] mt-0.5">
+                        {q.difficulty} · {q.acceptanceRate}% acceptance
+                        {q.solved && q.lastAttempt
+                          ? ` · Marked ${q.lastAttempt.feeling}${
+                              q.lastAttempt.usedHints ? ' (with hints)' : ' (no hints)'
+                            }`
+                          : ''}
+                      </div>
                     </div>
                   </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setOpenEditorId((id) => (id === q._id ? null : q._id))}
+                      className="rounded-xl bg-[#252526] hover:bg-[#3A3A3D] text-white text-xs font-bold px-3 py-1.5"
+                    >
+                      {openEditorId === q._id ? 'Hide editor' : 'Code'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSolveQuestion(q)}
+                      className="text-xs font-extrabold underline underline-offset-4 text-[#231A12] hover:opacity-100"
+                      style={q.solved ? undefined : { color: lineColor }}
+                    >
+                      {q.solved ? 'Log again' : 'Mark solved'}
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSolveQuestion(q)}
-                  className="text-xs font-bold underline underline-offset-4 text-[#14213D]/80 dark:text-[#EEF2FA]/80 hover:opacity-100 shrink-0"
-                  style={q.solved ? undefined : { color: lineColor }}
-                >
-                  {q.solved ? 'Log again' : 'Mark solved'}
-                </button>
+                {openEditorId === q._id && (
+                  <InlineCodeEditor
+                    question={q}
+                    onClose={() => setOpenEditorId(null)}
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -625,9 +627,31 @@ export default function TopicPage() {
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] dark:text-[#EEF2FA]">
           {topic.title}
         </h1>
-        <p className="text-base text-[#14213D]/75 dark:text-[#EEF2FA]/75 max-w-xl">
+        <p className="text-base text-[#5F4938] font-semibold max-w-xl">
           {topic.shortTagline}
         </p>
+
+        {/* Highlighted Top MNC focus reminder */}
+        {(TOPIC_COMPANY_FOCUS[topic.slug] || []).length > 0 && (
+          <div className="inline-flex flex-wrap items-center gap-2.5 rounded-2xl bg-[#FFFDF9] border border-[#E0CCB2] px-3.5 py-2 shadow-sm">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#B84A24]">
+              Common focus in
+            </span>
+            <div className="flex items-center gap-1.5">
+              {TOPIC_COMPANY_FOCUS[topic.slug].map((cid) => (
+                <button
+                  key={cid}
+                  type="button"
+                  onClick={() => navigate('/companies')}
+                  title={`Open ${cid} curated focus track`}
+                  className="hover:scale-110 transition-transform"
+                >
+                  <CompanyLogo id={cid} className="w-7 h-7" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </header>
 
       {/* DESKTOP: Horizontal Metro Route (thick line + round station markers) */}

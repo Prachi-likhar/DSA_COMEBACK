@@ -49,7 +49,11 @@ const userSchema = new mongoose.Schema(
       },
       reminderTime: {
         type: String,
-        default: '08:00',
+        default: '10:00',
+      },
+      reminderEnabled: {
+        type: Boolean,
+        default: true,
       },
     },
   },

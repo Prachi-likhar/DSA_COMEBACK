@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, Sparkles, CheckCircle2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ExternalLink, Sparkles, CheckCircle2, Briefcase } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import SolveFeedbackModal from '../components/SolveFeedbackModal.jsx';
 import GoogleReportedBadge from '../components/GoogleReportedBadge.jsx';
+import InlineCodeEditor from '../components/InlineCodeEditor.jsx';
 import { triggerRainBloom } from '../utils/rainEvent.js';
 
 const PAGE_SIZE = 5;
 
 export default function PracticePage() {
+  const navigate = useNavigate();
   const { setStreak } = useAuth();
   const [data, setData] = useState(null);
   const [topicFilter, setTopicFilter] = useState('all');
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
   const [activeQ, setActiveQ] = useState(null);
+  const [openEditorId, setOpenEditorId] = useState(null);
   const [toast, setToast] = useState('');
 
   const load = async (topic = topicFilter, pageLimit = limit) => {
@@ -53,11 +57,20 @@ export default function PracticePage() {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-extrabold">Question Sorter</h1>
-        <p className="text-xs text-slate-600 dark:text-slate-400">
-          Unlocked topics for your stage — sorted by difficulty, then Reported by candidates first, then acceptance rate (highest first). Showing {data?.questions?.length || 0} of {data?.totalCount || 0}.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-extrabold">Question Sorter</h1>
+          <p className="text-xs text-slate-600 dark:text-slate-400">
+            Unlocked topics for your stage — sorted by difficulty, then Reported by candidates first, then acceptance rate (highest first). Showing {data?.questions?.length || 0} of {data?.totalCount || 0}.
+          </p>
+        </div>
+        <button
+          onClick={() => navigate('/companies')}
+          className="btn-secondary text-xs py-2 shrink-0"
+        >
+          <Briefcase className="w-3.5 h-3.5" />
+          Top MNCs Tracks
+        </button>
       </div>
 
       {toast && (
@@ -141,41 +154,58 @@ export default function PracticePage() {
       ) : (
         <div className="space-y-2.5">
           {data?.questions?.map((q) => (
-            <div key={q._id} className="card p-4 flex items-center justify-between gap-3">
-              <div className="min-w-0 space-y-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <a
-                    href={q.leetcodeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-bold text-sm hover:text-accent-600 inline-flex items-center gap-1"
-                  >
-                    {q.solved && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
-                    <span>{q.title}</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-60 shrink-0" />
-                  </a>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap text-xs">
-                  <span className={`font-bold px-2 py-0.5 rounded-full text-[10px] ${diffBadge(q.difficulty)}`}>
-                    {q.difficulty}
-                  </span>
-                  <span className="text-slate-500 font-medium">{q.acceptanceRate}% acceptance</span>
-                  <span className="text-slate-400 capitalize">{q.topicSlug.replace(/-/g, ' ')}</span>
-                  <GoogleReportedBadge googleReported={q.googleReported} compact />
-                  {q.lastAttempt && (
-                    <span className="text-[10px] font-semibold text-accent-600 dark:text-accent-400">
-                      Last: {q.lastAttempt.feeling}
-                      {q.lastAttempt.usedHints ? ' (hints)' : ' (no hints)'}
+            <div key={q._id} className="card p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <a
+                      href={q.leetcodeUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-bold text-sm hover:text-[#B84A24] inline-flex items-center gap-1"
+                    >
+                      {q.solved && <CheckCircle2 className="w-4 h-4 text-[#234D33] shrink-0" />}
+                      <span>{q.title}</span>
+                      <ExternalLink className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                    </a>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap text-xs">
+                    <span className={`font-bold px-2 py-0.5 rounded-full text-[10px] ${diffBadge(q.difficulty)}`}>
+                      {q.difficulty}
                     </span>
-                  )}
+                    <span className="text-[#5F4938] font-medium">{q.acceptanceRate}% acceptance</span>
+                    <span className="text-[#8C7560] capitalize">{q.topicSlug.replace(/-/g, ' ')}</span>
+                    <GoogleReportedBadge googleReported={q.googleReported} compact />
+                    {q.lastAttempt && (
+                      <span className="text-[10px] font-semibold text-[#234D33]">
+                        Last: {q.lastAttempt.feeling}
+                        {q.lastAttempt.usedHints ? ' (hints)' : ' (no hints)'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setOpenEditorId((id) => (id === q._id ? null : q._id))}
+                    className="rounded-xl bg-[#252526] hover:bg-[#3A3A3D] text-white text-xs font-bold px-3 py-2"
+                  >
+                    {openEditorId === q._id ? 'Hide editor' : 'Code'}
+                  </button>
+                  <button
+                    onClick={() => setActiveQ(q)}
+                    className="btn-secondary text-xs px-3 py-2"
+                  >
+                    {q.solved ? 'Update' : 'Solved'}
+                  </button>
                 </div>
               </div>
-              <button
-                onClick={() => setActiveQ(q)}
-                className="btn-secondary text-xs px-3 py-2 shrink-0"
-              >
-                {q.solved ? 'Update' : 'Solved'}
-              </button>
+              {openEditorId === q._id && (
+                <InlineCodeEditor
+                  question={q}
+                  onClose={() => setOpenEditorId(null)}
+                />
+              )}
             </div>
           ))}
           {data?.hasMore && (

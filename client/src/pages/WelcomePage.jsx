@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useSeason } from '../context/SeasonContext.jsx';
+import PlantPotSvg from '../components/greenhouse/PlantPotSvg.jsx';
 
 export default function WelcomePage() {
   const { startAccount } = useAuth();
+  const { season } = useSeason();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -16,7 +19,7 @@ export default function WelcomePage() {
     e.preventDefault();
     setError('');
     if (name.trim().length < 2) {
-      setError('Please tell us your name so we can personalize your quest.');
+      setError('Please tell us your name so we can personalize your garden.');
       return;
     }
     setSubmitting(true);
@@ -35,28 +38,64 @@ export default function WelcomePage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
-      <div className="w-full max-w-md space-y-6 animate-pop-in">
-        <div className="text-center space-y-3">
-          <div className="w-16 h-16 rounded-3xl bg-accent-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-accent-600/25">
-            <Sparkles className="w-8 h-8" />
+    <div
+      className="min-h-screen flex items-center justify-center p-5 font-nunito"
+      style={{ backgroundColor: 'var(--season-bg)', color: 'var(--season-ink)' }}
+    >
+      <div className="w-full max-w-md space-y-6 animate-pop-in motion-reduce:animate-none">
+        <div className="text-center space-y-2">
+          <div
+            className="w-24 h-24 rounded-full border-2 shadow-sm flex items-center justify-center mx-auto"
+            style={{
+              backgroundColor: 'var(--season-surface)',
+              borderColor: 'var(--season-border)',
+            }}
+          >
+            <PlantPotSvg state="flower" className="w-20 h-20" />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight">DSA Quest</h1>
-          <p className="text-slate-600 dark:text-slate-400 text-sm max-w-xs mx-auto">
-            Friendly daily DSA practice built for college students. No passwords, no stress — just pick your time and keep going.
+          <p
+            className="text-[11px] font-extrabold uppercase tracking-[0.22em] pt-2"
+            style={{ color: 'var(--season-heading)' }}
+          >
+            {season.gardenTitle} · DSA Quest
+          </p>
+          <h1
+            className="text-4xl font-extrabold tracking-tight"
+            style={{ color: 'var(--season-heading)' }}
+          >
+            DSA Quest
+          </h1>
+          <p
+            className="font-semibold text-sm max-w-xs mx-auto leading-relaxed"
+            style={{ color: 'var(--season-muted)' }}
+          >
+            Calm, daily DSA practice designed for college students — 27 full topics, 306 LeetCode links, and Top MNC prep tracks.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="card p-6 space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="card rounded-3xl p-6 sm:p-7 space-y-4 shadow-md"
+        >
           <div>
-            <label className="block text-sm font-semibold mb-1.5">What should we call you?</label>
+            <label
+              className="block text-sm font-extrabold mb-1.5"
+              style={{ color: 'var(--season-ink)' }}
+            >
+              What should we call you?
+            </label>
             <input
               type="text"
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Aarav"
-              className="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent-500"
+              className="w-full rounded-2xl border px-4 py-3 text-base font-semibold focus:outline-none focus:ring-2"
+              style={{
+                backgroundColor: 'var(--season-bg)',
+                borderColor: 'var(--season-border)',
+                color: 'var(--season-ink)',
+              }}
             />
           </div>
 
@@ -64,34 +103,57 @@ export default function WelcomePage() {
             <button
               type="button"
               onClick={() => setShowEmail(true)}
-              className="text-xs font-medium text-accent-600 dark:text-accent-400 hover:underline"
+              className="text-xs font-bold hover:underline"
+              style={{ color: 'var(--season-heading)' }}
             >
-              + Add an optional email to keep your progress across devices
+              + Add an optional email to keep progress across devices
             </button>
           ) : (
             <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                Email (optional — just to recognise your account on another device)
+              <label
+                className="block text-xs font-bold mb-1"
+                style={{ color: 'var(--season-muted)' }}
+              >
+                Email (optional — to recognise your account on another device)
               </label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@college.edu"
-                className="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500"
+                className="w-full rounded-2xl border px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2"
+                style={{
+                  backgroundColor: 'var(--season-bg)',
+                  borderColor: 'var(--season-border)',
+                  color: 'var(--season-ink)',
+                }}
               />
             </div>
           )}
 
-          {error && <p className="text-xs text-rose-500 font-medium">{error}</p>}
+          {error && (
+            <p
+              className="text-xs font-bold rounded-xl px-3 py-2 border"
+              style={{
+                backgroundColor: 'var(--season-accent-soft)',
+                borderColor: 'var(--season-border)',
+                color: 'var(--season-heading)',
+              }}
+            >
+              {error}
+            </p>
+          )}
 
           <button type="submit" disabled={submitting} className="btn-primary w-full py-3.5 text-base">
-            {submitting ? 'Setting up your quest...' : 'Start my quest'}
+            {submitting ? 'Preparing your garden...' : 'Enter my garden'}
             <ArrowRight className="w-4 h-4" />
           </button>
 
-          <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">
-            Your account stays signed in automatically on this device.
+          <p
+            className="text-[11px] font-semibold text-center"
+            style={{ color: 'var(--season-muted)' }}
+          >
+            No passwords, no login hassle — your account stays saved on this device.
           </p>
         </form>
       </div>

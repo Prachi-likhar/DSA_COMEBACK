@@ -16,6 +16,7 @@ import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import SolveFeedbackModal from '../components/SolveFeedbackModal.jsx';
 import ReportMistakeModal from '../components/ReportMistakeModal.jsx';
+import LessonNotesView from '../components/LessonNotesView.jsx';
 import {
   getRedirectRecord,
   markRedirectFeedbackDone,
@@ -362,15 +363,7 @@ export default function SessionPage() {
 
             {task.type === 'lesson' && (
               <div className="space-y-5">
-                {task.content?.sections?.map((sec) => (
-                  <div key={sec.heading} className="space-y-2">
-                    <h3 className="font-extrabold text-base text-[#1B3B2B]">{sec.heading}</h3>
-                    <p className="text-[15px] text-[#2F4F3E] font-medium leading-relaxed whitespace-pre-line">
-                      {renderFormattedText(sec.body)}
-                    </p>
-                    {sec.codeCpp && <CodeBlock code={sec.codeCpp} />}
-                  </div>
-                ))}
+                <LessonNotesView sections={task.content?.sections || []} />
                 <button
                   disabled={busy}
                   onClick={() => handleLessonDone(task)}

@@ -99,7 +99,7 @@ router.post('/start', async (req, res, next) => {
         handle: rawName.toLowerCase().replace(/[^a-z0-9]/g, ''),
         ...(rawEmail ? { email: rawEmail } : {}),
         stage: 'unplaced',
-        preferences: { theme: 'system', timezone, reminderTime: '08:00' },
+        preferences: { theme: 'system', timezone, reminderTime: '10:00', reminderEnabled: true },
       });
     }
 
@@ -126,7 +126,7 @@ router.get('/me', requireUser, async (req, res) => {
 
 router.patch('/profile', requireUser, async (req, res, next) => {
   try {
-    const { name, email, theme, timezone } = req.body;
+    const { name, email, theme, timezone, reminderTime, reminderEnabled } = req.body;
     if (name !== undefined) {
       const cleaned = String(name).trim();
       if (cleaned.length < 2) {
@@ -148,6 +148,12 @@ router.patch('/profile', requireUser, async (req, res, next) => {
     }
     if (timezone) {
       req.user.preferences.timezone = String(timezone);
+    }
+    if (reminderTime && /^\d{2}:\d{2}$/.test(String(reminderTime))) {
+      req.user.preferences.reminderTime = String(reminderTime);
+    }
+    if (typeof reminderEnabled === 'boolean') {
+      req.user.preferences.reminderEnabled = reminderEnabled;
     }
     await req.user.save();
     res.json({

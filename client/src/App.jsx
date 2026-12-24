@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
+import { SeasonProvider } from './context/SeasonContext.jsx';
 import Layout from './components/Layout.jsx';
 import WelcomePage from './pages/WelcomePage.jsx';
 import PlacementPage from './pages/PlacementPage.jsx';
@@ -15,6 +16,8 @@ import CardDetailPage from './pages/CardDetailPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import AdminGoogleFocusPage from './pages/AdminGoogleFocusPage.jsx';
 import SeedFlashcardsPage from './pages/SeedFlashcardsPage.jsx';
+import CompaniesPage from './pages/CompaniesPage.jsx';
+import CheatSheetPage from './pages/CheatSheetPage.jsx';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -49,6 +52,8 @@ function AppRoutes() {
               <Route path="/map" element={<MapPage />} />
               <Route path="/topics/:slug" element={<TopicPage />} />
               <Route path="/practice" element={<PracticePage />} />
+              <Route path="/companies" element={<CompaniesPage />} />
+              <Route path="/cheatsheet" element={<CheatSheetPage />} />
               <Route path="/cards" element={<CardsPage />} />
               <Route path="/cards/:slug" element={<CardDetailPage />} />
               <Route path="/flashcards/:slug" element={<SeedFlashcardsPage />} />
@@ -67,9 +72,11 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
+        <SeasonProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </SeasonProvider>
       </AuthProvider>
     </ThemeProvider>
   );

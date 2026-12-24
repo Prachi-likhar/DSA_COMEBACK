@@ -44,12 +44,15 @@ export default function CardsPage() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
+    <div className="space-y-5 font-nunito text-[#2A2118]">
+      <header className="flex items-start justify-between gap-3 border-b border-[#E6D5BE] pb-4">
         <div>
-          <h1 className="text-2xl font-extrabold">Revision Cards</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            One clean card per topic — automatically saved offline for bus rides & exam week.
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#C45B33]">
+            The DSA Gazette · Archive
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Revision Editions</h1>
+          <p className="text-xs font-semibold text-[#6B5340] mt-0.5">
+            Two-column newspaper summaries — saved offline automatically for exam week.
           </p>
         </div>
         <button
@@ -61,41 +64,46 @@ export default function CardsPage() {
           <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
           Sync
         </button>
-      </div>
+      </header>
 
-      <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
-        <span className="inline-flex items-center gap-1">
-          {isOffline ? <WifiOff className="w-3.5 h-3.5 text-amber-500" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
-          {isOffline ? 'Viewing offline copy' : `Offline ready (${cards.length} cards)`}
+      <div className="flex items-center justify-between text-xs font-bold text-[#6B5340]">
+        <span className="inline-flex items-center gap-1.5">
+          {isOffline ? (
+            <WifiOff className="w-3.5 h-3.5 text-[#C45B33]" />
+          ) : (
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#2D5A3D]" />
+          )}
+          {isOffline ? 'Viewing offline copy' : `Offline ready (${cards.length} editions)`}
         </span>
         {lastSync && <span>Synced {new Date(lastSync).toLocaleDateString()}</span>}
       </div>
 
       <div className="relative">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-[#8C7560] absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search topics or ideas..."
-          className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500"
+          className="w-full rounded-2xl border border-[#D9C7AE] bg-[#FFFDF9] pl-10 pr-4 py-2.5 text-sm font-medium text-[#2A2118] focus:outline-none focus:ring-2 focus:ring-[#C45B33]"
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {filtered.map((card) => (
           <button
             key={card.slug}
             onClick={() => navigate(`/cards/${card.slug}`)}
-            className="card p-4 text-left hover:border-accent-500 transition-all space-y-2"
+            className="bg-[#FFFDF9] border border-[#D9C7AE] rounded-sm p-4 text-left hover:border-[#2A2118] transition-all shadow-sm space-y-2.5"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-accent-600 dark:text-accent-400">
-                #{card.order} · {card.stage}
-              </span>
-              <BookOpen className="w-4 h-4 text-slate-400" />
+            <div className="flex items-center justify-between border-b border-[#E6D5BE] pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#6B5340]">
+              <span>Issue No. {String(card.order).padStart(2, '0')}</span>
+              <span className="text-[#C45B33]">{card.stage}</span>
             </div>
-            <h3 className="font-extrabold text-base">{card.title}</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="font-extrabold text-base text-[#2A2118] leading-snug">{card.title}</h3>
+              <BookOpen className="w-4 h-4 text-[#9A846E] shrink-0 mt-0.5" />
+            </div>
+            <p className="text-xs font-medium text-[#6B5340] line-clamp-2 leading-relaxed">
               {card.revisionCard?.keyIdea}
             </p>
           </button>

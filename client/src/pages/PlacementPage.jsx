@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Compass, ArrowRight, Trophy } from 'lucide-react';
+import { Compass, ArrowRight, Award } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { getSeasonIdForStage, SEASONS } from '../theme/seasons.js';
 
 export default function PlacementPage() {
   const { user, submitPlacement } = useAuth();
@@ -22,30 +23,52 @@ export default function PlacementPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 text-slate-500">
+      <div
+        className="min-h-screen flex items-center justify-center p-6 font-bold text-sm"
+        style={{ backgroundColor: 'var(--season-bg)', color: 'var(--season-muted)' }}
+      >
         Loading quick check-in...
       </div>
     );
   }
 
   if (result) {
+    const matchedSeason = SEASONS[getSeasonIdForStage(result.stage)];
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
-        <div className="card w-full max-w-md p-6 text-center space-y-5 animate-pop-in">
-          <div className="w-16 h-16 rounded-3xl bg-accent-100 dark:bg-accent-600/20 text-accent-600 dark:text-accent-400 flex items-center justify-center mx-auto">
-            <Trophy className="w-8 h-8" />
+      <div
+        className="min-h-screen flex items-center justify-center p-5 font-nunito"
+        style={{ backgroundColor: 'var(--season-bg)', color: 'var(--season-ink)' }}
+      >
+        <div className="card rounded-3xl w-full max-w-md p-7 text-center space-y-5 shadow-md animate-pop-in motion-reduce:animate-none">
+          <div
+            className="w-16 h-16 rounded-full border-2 flex items-center justify-center mx-auto"
+            style={{
+              backgroundColor: 'var(--season-accent-soft)',
+              borderColor: 'var(--season-border)',
+              color: 'var(--season-heading)',
+            }}
+          >
+            <Award className="w-8 h-8" />
           </div>
-          <div className="space-y-1">
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-              Nice job, {user?.name}!
+          <div className="space-y-1.5">
+            <p
+              className="text-xs font-extrabold uppercase tracking-wider"
+              style={{ color: 'var(--season-heading)' }}
+            >
+              Nice job, {user?.name}
             </p>
-            <h1 className="text-2xl font-extrabold">You’re at the {result.stage} stage</h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 pt-1">
-              We’ll keep your path friendly and build momentum from here. Beginner topics are unlocked and ready to play!
+            <h1 className="text-2xl font-extrabold" style={{ color: 'var(--season-heading)' }}>
+              Your starting season: {matchedSeason.name}
+            </h1>
+            <p
+              className="text-sm font-semibold leading-relaxed"
+              style={{ color: 'var(--season-muted)' }}
+            >
+              You are placed in {result.stage} ({matchedSeason.gardenTitle}). Start small, stay consistent, and unlock new seasons as your plants bloom.
             </p>
           </div>
-          <button onClick={() => navigate('/')} className="btn-primary w-full py-3.5">
-            Go to my quest home
+          <button onClick={() => navigate('/')} className="btn-primary w-full py-3.5 text-base">
+            Go to my garden
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -73,46 +96,75 @@ export default function PlacementPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
-      <div className="w-full max-w-md space-y-5 animate-pop-in">
+    <div
+      className="min-h-screen flex items-center justify-center p-5 font-nunito"
+      style={{ backgroundColor: 'var(--season-bg)', color: 'var(--season-ink)' }}
+    >
+      <div className="w-full max-w-md space-y-5 animate-pop-in motion-reduce:animate-none">
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span className="inline-flex items-center gap-1.5 text-accent-600 dark:text-accent-400">
+          <div
+            className="flex items-center justify-between text-xs font-extrabold"
+            style={{ color: 'var(--season-muted)' }}
+          >
+            <span
+              className="inline-flex items-center gap-1.5 uppercase tracking-wider"
+              style={{ color: 'var(--season-heading)' }}
+            >
               <Compass className="w-4 h-4" />
-              Quick placement quiz
+              Quick placement check
             </span>
             <span>
               {index + 1} / {questions.length}
             </span>
           </div>
-          <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div
+            className="h-2.5 rounded-full border overflow-hidden"
+            style={{
+              backgroundColor: 'var(--season-surface-soft)',
+              borderColor: 'var(--season-border)',
+            }}
+          >
             <div
-              className="h-full bg-accent-600 rounded-full transition-all duration-300"
-              style={{ width: `${progress}%` }}
+              className="h-full rounded-full transition-all duration-300"
+              style={{
+                width: `${progress}%`,
+                backgroundColor: 'var(--season-heading)',
+              }}
             />
           </div>
         </div>
 
-        <div className="card p-6 space-y-4">
-          <h2 className="text-lg font-bold leading-snug">{current?.prompt}</h2>
+        <div className="card rounded-3xl p-6 space-y-4 shadow-md">
+          <h2
+            className="text-lg font-extrabold leading-snug"
+            style={{ color: 'var(--season-ink)' }}
+          >
+            {current?.prompt}
+          </h2>
           <div className="space-y-2.5">
-            {current?.options.map((opt, i) => (
-              <button
-                key={opt}
-                disabled={submitting}
-                onClick={() => choose(i)}
-                className={`w-full text-left rounded-2xl border-2 px-4 py-3.5 text-sm font-medium transition-all ${
-                  answers[current.id] === i
-                    ? 'border-accent-600 bg-accent-50 dark:bg-accent-600/15 text-accent-700 dark:text-accent-200'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-accent-400 hover:bg-slate-50 dark:hover:bg-slate-800/60'
-                }`}
-              >
-                {opt}
-              </button>
-            ))}
+            {current?.options.map((opt, i) => {
+              const selected = answers[current.id] === i;
+              return (
+                <button
+                  key={opt}
+                  disabled={submitting}
+                  onClick={() => choose(i)}
+                  className="w-full text-left rounded-2xl border-2 px-4 py-3.5 text-sm font-bold transition-all"
+                  style={{
+                    borderColor: selected ? 'var(--season-heading)' : 'var(--season-border)',
+                    backgroundColor: selected ? 'var(--season-accent-soft)' : 'var(--season-bg)',
+                    color: 'var(--season-ink)',
+                  }}
+                >
+                  {opt}
+                </button>
+              );
+            })}
           </div>
           {submitting && (
-            <p className="text-center text-xs text-slate-500">Finding your starting stage...</p>
+            <p className="text-center text-xs font-bold" style={{ color: 'var(--season-muted)' }}>
+              Finding your starting season...
+            </p>
           )}
         </div>
       </div>
