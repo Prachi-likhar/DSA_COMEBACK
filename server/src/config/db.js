@@ -6,6 +6,13 @@ export async function connectDB() {
     throw new Error('MONGODB_URI is not set in environment variables');
   }
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri);
-  console.log(`MongoDB connected: ${mongoose.connection.host}`);
+  try {
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+    console.log(`MongoDB connected: ${mongoose.connection.host}`);
+  } catch (err) {
+    console.error(
+      'MongoDB connection failed. If deploying on Render, verify MONGODB_URI and allow 0.0.0.0/0 in MongoDB Atlas -> Network Access.'
+    );
+    throw err;
+  }
 }
